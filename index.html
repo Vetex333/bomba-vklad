@@ -56,16 +56,28 @@ select{font:inherit;background:var(--solid);color:var(--fg);border:1px solid var
 :root[data-gold="1"]{--bg:#171104;--panel:#2e2308cc;--solid:#2e2308;--line:#7a5c10;--acc:#c98f00;--acc2:#ffd23f;--mute:#d6c288}
 :root[data-egg="coco"]{--bg:#04211d;--panel:#0a3b32cc;--solid:#0a3b32;--line:#1d7a64;--acc:#0f9d76;--acc2:#7dffcf}
 :root[data-egg="potato"]{--bg:#1d1308;--panel:#3a2813cc;--solid:#3a2813;--line:#80592b;--acc:#b9772f;--acc2:#ffcf8a}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.top h1{font-size:clamp(1.5rem,7vw,2.8rem)}
+main[data-v="home"] #app,main[data-v="home"] #menu,main[data-v="game"] .home,main[data-v="game"] #room:not(.live){display:none}
+main[data-v="game"] .top h1{font-size:1.15rem}main[data-v="game"] #menu{flex:none}
+.modes{display:grid;grid-template-columns:1fr 1fr}.modes button{padding:18px 10px;font-size:1rem;animation:rise .5s ease-out backwards}.modes button:nth-child(2){animation-delay:.08s}.modes button:nth-child(3){animation-delay:.16s}.modes button:nth-child(4){animation-delay:.24s}.modes .pri{animation:flow2 2s linear infinite}
+.jbtn{grid-column:1/-1;display:flex;gap:8px}.jbtn button{flex:1;padding:6px;font-size:.8rem;border-style:dashed}.jbtn button[aria-pressed="true"]{background:var(--gold);color:#2a1a00;border-style:solid}
+#how2{position:fixed;inset:0;z-index:50;background:#0b0822ee;display:grid;place-items:center;padding:16px;overflow:auto}#how2 .card{background:var(--solid);max-width:420px;animation:zoom .5s}.step2{display:flex;gap:12px;align-items:center;animation:slide .5s backwards}.step2 span{font-size:1.6rem}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#curtain,.rk{display:none}}
 </style>
 <canvas id="bg" aria-hidden="true"></canvas>
-<main>
-<h1>BOMBA VKLAD</h1>
-<p>Na konci tajného roka dostaneš 10 000 $. Investuj ich, dvakrát môžeš prehodiť a skús za päť rokov poraziť index S&amp;P 500.</p>
+<main data-v="home">
+<div class="top"><h1>BOMBA VKLAD</h1><button id="menu">☰ Menu</button></div>
+<div class="home">
+<p>Dostaneš 10 000 $ v tajnom roku. Poraz trh za 5 rokov.</p>
 <div class="tape num" aria-hidden="true"><div id="tp"></div></div>
+<nav class="modes"><button id="mDaily" class="pri">📅 Dnešná hra</button><button id="mFree">🎲 Náhodná hra</button><button id="mArch">📚 Archív a odznaky</button><button id="how">❓ Ako hrať</button></nav>
+</div>
 <div class="room" id="room"></div>
-<nav><button id="mDaily">Dnes</button><button id="mFree">Náhodná hra</button><button id="mArch">Archív</button><button id="snd" aria-pressed="true">Zvuk: zap.</button><button id="tmr">Časovač</button><label class="mute" for="day">Starší deň</label><input type="date" id="day"></nav>
+<div class="home">
+<nav><button id="snd" aria-pressed="true">Zvuk: zap.</button><button id="tmr">Časovač</button><label class="mute" for="day">Starší deň</label><input type="date" id="day"></nav>
+<p class="mute">Na iPhone zvýš hlasitosť tlačidlami na boku.</p>
 <p class="mute" id="stats"></p>
+</div>
 <div id="app"></div>
 <p class="mute" style="margin-top:32px">Výnosy sú zaokrúhlené odhady z vedomostí AI modelu a neboli overené v trhových dátach, najmenej presné sú komodity. Správy sú napísané pre túto hru, nie sú to citáty z médií. Čísla tajných levelov sú úplne vymyslené. Je to hra, nie finančné poradenstvo.</p>
 </main>
@@ -97,6 +109,58 @@ OIL:["Ropa","Svetová cena ropy","44,10,46,-55,81,23,18,1,2,-44,-39,42,19,-11,17
 COPP:["Meď","Priemyselný kov","45,47,-1,-54,127,31,-17,5,-9,-11,-28,22,20,-11,0,28,23,-12,1,5,32",1],
 GAS:["Zemný plyn (USA)","Palivo na kúrenie a elektrinu","60,-48,6,-18,-8,-20,-25,6,27,-18,-45,86,-21,43,-44,15,45,47,-54,20,40",1],
 BTC:["Bitcoin","Nový druh digitálnych peňazí",",,,,,,1470,186,5500,-58,35,125,1330,-73,95,303,60,-64,155,121,-6",1]};
+const OLD=Object.keys(D);
+Object.assign(D,{NKE:["Nike","Športové topánky a oblečenie","2,16,32,-19,32,31,14,9,54,23,32,-18,25,20,38,41,19,-29,-6,-29,-14"],
+PEP:["PepsiCo","Nápoje a slané pochutiny","15,8,24,-26,14,10,4,6,25,17,9,8,18,-5,27,12,21,7,-3,-8,-2"],
+JNJ:["Johnson & Johnson","Lieky a zdravotnícke potreby","-3,12,3,-8,10,-1,10,10,35,17,1,15,24,-5,16,10,11,6,-9,-5,47"],
+PG:["Procter & Gamble","Drogéria a domáce potreby","7,13,16,-14,0,8,6,5,23,15,-10,9,13,3,40,14,20,-5,-1,17,-13"],
+COST:["Costco","Veľkoobchodné predajne pre členov","3,8,33,-24,14,23,17,20,22,21,16,1,18,11,47,31,52,-19,48,39,-5"],
+HD:["Home Depot","Predajne pre domácich majstrov","-4,1,-31,-12,29,23,23,50,35,30,28,4,45,-7,31,25,59,-22,13,15,-9"],
+IBM:["IBM","Počítačové služby pre firmy","-16,19,13,-21,58,14,27,5,-1,-12,-12,25,-4,-22,24,0,17,10,22,39,38"],
+ORCL:["Oracle","Databázy a firemný softvér","-11,40,32,-21,38,28,-18,31,16,19,-18,7,25,-3,19,23,37,-5,31,60,18"],
+CSCO:["Cisco","Sieťové zariadenia","-11,60,-1,-40,47,-15,-10,12,17,28,0,15,31,16,14,-4,45,-22,9,21,33"],
+ADBE:["Adobe","Softvér pre grafikov a tvorcov","18,11,4,-50,73,-16,-8,33,59,21,29,10,70,29,46,52,13,-41,77,-25,-21"],
+CRM:["Salesforce","Firemný softvér cez internet","89,14,72,-49,130,79,-23,66,31,7,32,-13,49,34,19,37,14,-48,98,28,-20"],
+AMD:["AMD","Procesory a grafické karty","39,-33,-63,-71,348,-15,-34,-56,61,-31,7,295,-9,80,148,100,57,-55,128,-18,77"],
+QCOM:["Qualcomm","Čipy do mobilov","2,-12,5,-8,31,8,12,15,21,2,-31,35,2,-7,60,76,22,-38,35,9,13"],
+GS:["Goldman Sachs","Investičná banka","24,57,9,-60,102,0,-45,43,40,11,-6,35,8,-33,40,18,48,-8,16,52,56"],
+CAT:["Caterpillar","Stavebné a banské stroje","20,8,21,-37,31,68,-1,1,4,3,-23,41,74,-17,19,26,16,19,26,25,60"],
+UPS:["UPS","Doručovanie balíkov","-10,2,-4,-19,8,30,3,3,47,8,-11,23,7,-15,24,49,31,-16,-6,-16,-14"],
+FDX:["FedEx","Expresná preprava zásielok","6,6,-18,-28,31,12,-9,10,58,22,-14,26,35,-35,-5,74,1,-32,49,14,5"],
+LLY:["Eli Lilly","Výrobca liekov","3,-5,5,-21,-6,3,25,24,7,39,25,-11,18,41,17,31,66,34,61,33,40"],
+MRK:["Merck","Farmaceutická firma","-4,43,36,-46,28,3,9,13,27,17,-4,14,-2,40,23,-7,-3,49,1,-7,10"],
+PFE:["Pfizer","Lieky a vakcíny","-10,14,-9,-18,9,0,28,19,26,5,6,3,15,24,-6,-1,66,-10,-41,-2,-1"],
+UNH:["UnitedHealth","Zdravotné poistenie","41,-14,8,-54,15,19,42,9,41,36,18,38,39,14,20,22,45,7,1,-2,-34"],
+LMT:["Lockheed Martin","Stíhačky a obranná technika","17,47,16,-18,-8,-5,21,19,66,33,16,18,32,-16,52,-6,3,41,-5,10,2"],
+T:["AT&T","Telefónny operátor","0,52,21,-28,5,11,9,19,10,1,9,29,-4,-22,45,-22,-8,-3,-3,45,15"],
+VZ:["Verizon","Mobilná a internetová sieť","-22,32,21,-19,3,14,18,13,16,-1,3,19,3,11,14,0,-7,-20,3,13,8"],
+SONY:["Sony","Elektronika, hry a hudba","6,6,28,-59,33,25,-49,-37,55,19,21,15,61,9,41,49,25,-39,25,13,22"],
+TM:["Toyota","Japonská automobilka","30,28,-19,-37,31,-5,-14,43,33,5,0,-3,11,-6,25,13,23,-24,37,9,13"],
+EBAY:["eBay","Internetové aukcie","-26,-30,10,-58,69,18,9,68,8,2,19,8,27,-26,31,41,34,-36,7,44,36"],
+NEM:["Newmont","Ťažiar zlata","22,-14,9,-15,18,31,0,-20,-49,-14,-3,92,11,-6,28,41,6,-21,-9,-8,170"],
+MA:["Mastercard","Platobné karty",",,120,-33,80,-12,67,32,71,4,14,7,48,26,59,20,1,-2,23,24,9"],
+V:["Visa","Platobná sieť",",,,,68,-19,46,50,48,19,19,1,48,17,43,17,0,-3,26,22,12"],
+META:["Facebook (Meta)","Sociálne siete",",,,,,,,,105,43,34,10,53,-26,57,33,23,-64,194,66,13"],
+BABA:["Alibaba","Čínsky internetový obchod",",,,,,,,,,,-22,8,96,-21,55,10,-49,-26,-12,11,76"],
+PYPL:["PayPal","Platby cez internet",",,,,,,,,,,,9,87,14,29,117,-19,-62,-14,39,-31"],
+SPOT:["Spotify","Streamovanie hudby",",,,,,,,,,,,,,,32,110,-26,-66,138,138,30"],
+PLAT:["Platina","Vzácny kov","12,18,34,-38,57,22,-21,10,-11,-12,-26,1,3,-15,22,11,-10,10,-7,-8,120",1],
+PALL:["Paládium","Kov do katalyzátorov","37,28,12,-49,117,96,-19,7,2,11,-29,21,56,19,54,26,-22,-6,-39,-17,70",1],
+ALU:["Hliník","Ľahký priemyselný kov","22,25,-15,-37,46,8,-14,3,-17,10,-22,15,20,-7,-8,14,34,-11,-9,16,14",1],
+NICK:["Nikel","Kov do ocele a batérií","0,157,-24,-63,76,41,-25,-4,-20,15,-46,15,15,-7,32,20,18,45,-43,-7,10",1],
+WHEAT:["Pšenica","Základná obilnina","10,24,86,-39,-5,47,-6,23,-12,-2,-26,-14,5,22,5,17,36,5,-25,-9,-8",1],
+CORN:["Kukurica","Krmivo aj palivo","-2,60,23,-2,5,52,3,19,-35,-10,-5,-5,0,5,6,22,35,12,-26,-3,-3",1],
+COFF:["Káva","Svetová cena kávových zŕn","3,18,10,-12,25,60,6,-34,-21,60,-27,10,-8,-17,20,5,70,-10,10,70,15",1],
+COCO:["Kakao","Surovina na čokoládu","-5,9,28,22,32,-9,-28,6,22,7,11,-26,-17,23,5,2,-2,3,64,170,-45",1],
+SUG:["Cukor","Svetová cena cukru","40,0,-8,15,75,25,-15,-20,-13,-10,5,28,-27,-12,7,16,31,3,12,-5,-25",1],
+COTT:["Bavlna","Surovina na textil","12,5,18,-25,40,90,-30,-18,12,-24,2,14,10,-8,-12,14,45,-20,-3,-13,-5",1],
+SOYB:["Sója","Plodina na olej a krmivo","3,12,70,-20,18,30,-12,28,-9,-22,-13,11,-3,-5,3,34,10,18,-9,-23,5",1],
+ETH:["Ethereum","Kryptomena s vlastnou sieťou",",,,,,,,,,,,750,9360,-82,-1,470,400,-68,91,46,-11",1],
+BOND:["Americké dlhopisy","Dlhé štátne dlhopisy USA","9,1,10,34,-22,9,34,3,-13,27,-2,1,9,-2,14,18,-5,-31,3,-8,4",1],
+REIT:["Nehnuteľnosti (USA)","Fond realitných firiem","12,35,-16,-37,30,28,9,18,2,30,2,9,5,-6,29,-5,40,-26,12,5,3",1],
+EM:["Rozvíjajúce sa trhy","Akcie z rýchlo rastúcich krajín","34,31,33,-49,69,17,-19,19,-4,-4,-16,11,37,-15,18,17,-4,-21,9,7,34",1],
+JAP:["Japonské akcie","Fond japonských firiem","25,6,-4,-36,26,15,-14,8,27,-4,10,2,24,-14,19,15,1,-18,20,7,25",1],
+EUR:["Európske akcie","Fond európskych firiem","10,34,14,-45,32,5,-11,22,25,-7,-2,0,27,-15,25,6,16,-16,20,2,35",1]});
 for(const k in D)D[k][2]=D[k][2].split(",").map(v=>v===""?null:+v);
 const EGG={
 VTX:{n:"YouTube kanál Vetex",d:"Malý kanál, o ktorom zatiaľ skoro nikto nevie",v:[-62,-35,18,240,610,980],i:"▶",c:"#ff4d4d",rk:"🚀",news:["Nenápadný YouTuber nahráva ďalšie video","Jeden malý kanál začína mať čoraz viac komentárov","Algoritmus si niekoho všimol…"],msg:"Kanál Vetex začal na dne a vystrelil do vesmíru."},
@@ -122,6 +186,8 @@ const C={2005:["Obrovský hurikán zaplavil New Orleans","Ceny domov stále rast
 2022:["Vojna na Ukrajine otriasla trhmi s energiami","Úroky rastú najrýchlejšie za desaťročia","Veľká kryptoburza skrachovala"],
 2023:["Chatbot spustil preteky v umelej inteligencii","Niekoľko regionálnych bánk padlo","Index ťahá hŕstka technologických gigantov"],
 2024:["Výdavky na dátové centrá explodujú","Začali sa obchodovať bitcoinové fondy","Úroky začínajú klesať"]};
+const C2={"2005": ["Stránky, kde si ľudia robia profily, lákajú mladých", "Cena benzínu po búrkach vyskočila"], "2006": ["Nová herná konzola s pohybovým ovládačom je vypredaná", "Kovy zdražujú, dopyt z Ázie je obrovský"], "2007": ["Banky v Európe mrazia peniaze vo fondoch", "Potraviny vo svete rýchlo zdražujú"], "2008": ["Ropa v lete prekonala rekord a potom sa zrútila", "Svet vstupuje do hlbokej recesie"], "2009": ["Vznikla zvláštna digitálna minca", "Vlády púšťajú do ekonomiky obrovské balíky peňazí"], "2010": ["Burza sa na pár minút bez varovania zrútila", "Bavlna a obilie prudko zdražujú"], "2011": ["Japonsko zasiahlo zemetrasenie a cunami", "Zlato prepisuje rekordy"], "2012": ["Sucho v USA zničilo úrodu", "Londýn hostil olympiádu"], "2013": ["Japonská mena slabne a akcie v Tokiu letia", "Streamovacia služba stavila na vlastné seriály"], "2014": ["Rubeľ sa prepadol", "Americké dlhopisy prekvapili silným rokom"], "2015": ["Grécke banky zatvorili dvere", "Komodity padajú na viacročné minimá"], "2016": ["Hra na lovenie príšer v mobile ovládla ulice", "Úroky v niektorých krajinách sú pod nulou"], "2017": ["Technologické akcie ťahajú trh nahor", "Paládium zdražuje kvôli autám"], "2018": ["Gigant s telefónmi dosiahol biliónovú hodnotu", "Škandál s osobnými údajmi otriasol sociálnou sieťou"], "2019": ["Ropné zariadenia v Saudskej Arábii zasiahol útok", "Veľké startupy vstupujú na burzu"], "2020": ["Cena ropy na chvíľu klesla pod nulu", "Všetci pracujú z domu cez videohovory"], "2021": ["Obrovská loď zablokovala prieplav", "Čipov je nedostatok"], "2022": ["Akcie aj dlhopisy padajú naraz", "Sociálnu sieť kúpil najbohatší muž sveta"], "2023": ["Kakao začína prudko zdražovať", "Japonský index sa blíži k starým rekordom"], "2024": ["Zlato opakovane láme rekordy", "Výrobca čipov sa stal najcennejšou firmou"]};
+for(const y in C2)C[y].push(...C2[y]);
 const $=id=>document.getElementById(id),money=v=>Math.round(v).toLocaleString("sk-SK")+" $",pct=v=>(v>0?"+":"")+Math.round(v)+" %",cls=v=>v<0?"down":"up";
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let mem={};try{mem=JSON.parse(localStorage.hd||"{}")}catch(e){}
@@ -133,12 +199,12 @@ let G,R=null,AC;
 const ret=(k,y)=>k==="CASH"?0:EGG[k]?EGG[k].v[y-G.y]:D[k][2][y-2005];
 const nameOf=k=>k==="CASH"?"Hotovosť":EGG[k]?EGG[k].n:D[k][0];
 const descOf=k=>k==="CASH"?"Drží hodnotu, nezarobí nič":EGG[k]?EGG[k].d:D[k][1];
-function puzzle(seed){const r=rng(seed),y=2005+Math.floor(r()*16);
-const pick=(com,n)=>Object.keys(D).filter(k=>k!=="SPY"&&!!D[k][3]===com&&[0,1,2,3,4,5].every(i=>D[k][2][y+i-2005]!=null)).map(k=>[r(),k]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1]);
+function puzzle(seed,legacy){const r=rng(seed),y=2005+Math.floor(r()*16);
+const pick=(com,n)=>(legacy?OLD:Object.keys(D)).filter(k=>k!=="SPY"&&!!D[k][3]===com&&[0,1,2,3,4,5].every(i=>D[k][2][y+i-2005]!=null)).map(k=>[r(),k]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1]);
 const keys=[...pick(false,4),...pick(true,2),"CASH"];
 const forced=[["roomVETEX","VTX"],["roomDRCOCONUT","DRC"],["roomJZEMIAKY1","ZEM"]].find(f=>seed.startsWith(f[0]));
 const put=(k,p)=>{const e=rng(seed+k.toLowerCase());if(forced?forced[1]!==k:e()>=p)return;const free=[0,1,2,3].filter(i=>!EGG[keys[i]]);keys[free[Math.floor(e()*free.length)]]=k};
-put("VTX",.2);put("DRC",.03);put("ZEM",.03);
+put("VTX",legacy?.2:.04);put("DRC",.03);put("ZEM",.03);
 return{y,keys}}
 const PER=[[1,2],[3,4],[5]];
 const factor=(k,y,s)=>PER[s].reduce((f,i)=>f*(1+ret(k,y+i)/100),1);
@@ -149,10 +215,16 @@ function bestPath(s){const a=bestPlan(s),v=bestAt(s);return PER[s].map((_,n)=>v*
 const jf=(f,i,s)=>{const j=G.jk;return!j||j.s!==s||j.i!==i?f:j.t==="x2"?Math.max(0,2*f-1):Math.max(1,f)};
 const own=(a,s)=>a.reduce((t,n,i)=>t+n/10*jf(factor(G.keys[i],G.y,s),i,s),0);
 const spyAt=n=>PER.slice(0,n).reduce((f,_,i)=>f*factor("SPY",G.y,i),1)*10000;
-function beep(f,d=.08,when=0){if(mem.mute)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
-const tune=a=>a.forEach((f,i)=>beep(f,.18,i*.11));
-function start(seed,label,daily,fresh){dropFx();G={...puzzle(seed),seed,fresh,jk:null,jsel:{t:"",i:0},guess:2012,wait:false,label,daily,stage:0,alloc:[0,0,0,0,0,0,0],hist:[],val:[10000]};
-const old=!fresh&&(mem.arch.find(e=>e.seed===seed)||mem.prog[seed]);
+function audio(){if(!AC){const X=window.AudioContext||window.webkitAudioContext;if(!X)return null;try{navigator.audioSession.type="playback"}catch(e){}AC=new X()}if(AC.state!=="running")AC.resume().catch(()=>{});return AC}
+function beep(f,d=.1,when=0,type="triangle",vol=.25,to){if(mem.mute)return;try{const a=audio(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function noise(d=.4,when=0,f=1200,vol=.3){if(mem.mute)return;try{const a=audio(),n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);const src=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime+when;src.buffer=b;fl.type="bandpass";fl.frequency.setValueAtTime(f/3,t);fl.frequency.exponentialRampToValueAtTime(f*2,t+d);g.gain.value=vol;src.connect(fl).connect(g).connect(a.destination);src.start(t)}catch(e){}}
+const tune=a=>a.forEach((f,i)=>beep(f,.22,i*.12));
+const SFX={tap:()=>beep(520,.05,0,"square",.08),coin:n=>{beep(988+n*90,.07,0,"square",.14);beep(1319+n*120,.18,.07,"square",.14)},drop:()=>beep(420,.14,0,"sine",.25,180),cash:()=>{noise(.12,0,5000,.35);beep(1568,.12,.08,"square",.15);beep(2093,.4,.16,"square",.15)},whoosh:()=>noise(.7,0,900,.4),win:()=>{tune([523,659,784,1046,784,1046]);noise(1.2,.1,4000,.12)},lose:()=>[392,370,349,311].forEach((f,i)=>beep(f,i<3?.25:.7,i*.27,"sawtooth",.16,i<3?f*.97:f*.8)),rare:()=>[784,988,1175,1568,1976,2349].forEach((f,i)=>beep(f,.35,i*.08,"sine",.22)),crash:()=>{noise(1,0,200,.8);beep(200,.9,0,"sawtooth",.3,40)},joker:()=>beep(300,.3,0,"square",.14,1400)};
+for(const ev of["pointerdown","touchend","keydown"])document.addEventListener(ev,()=>{if(mem.mute)return;try{const a=audio(),n=a.createBufferSource();n.buffer=a.createBuffer(1,1,22050);n.connect(a.destination);n.start()}catch(e){}},{capture:true,passive:true});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(b&&!b.dataset.d&&!b.dataset.j&&b.id!=="go"&&b.id!=="snd")SFX.tap()},true);
+function start(seed,label,daily,fresh){dropFx();const prev=!fresh&&(mem.arch.find(e=>e.seed===seed)||mem.prog[seed]);
+G={...(prev?prev.keys?{y:prev.y,keys:prev.keys}:puzzle(seed,true):puzzle(seed)),seed,fresh,jk:null,jsel:{t:"",i:0},guess:2012,wait:false,label,daily,stage:0,alloc:[0,0,0,0,0,0,0],hist:[],val:[10000]};
+const old=prev;view("game");
 if(old){G.jk=old.jk||null;G.guess=old.guess||2012;old.hist.forEach(a=>{G.alloc=a.slice();advance()})}
 $("mArch").setAttribute("aria-pressed",false);
 $("mDaily").setAttribute("aria-pressed",daily===iso(new Date()));$("mFree").setAttribute("aria-pressed",!daily&&!R);render()}
@@ -161,23 +233,23 @@ function theme(){const k=G.keys.find(k=>EGG[k]&&EGG[k].th);document.documentElem
 function render(){theme();stopClock();showStats();G.stage<3?board():reveal()}
 function count(el,from,to){if(calm){el.textContent=money(to);return}const t0=performance.now();(function f(t){const k=Math.max(0,Math.min(1,(t-t0-300)/1800));el.textContent=money(from+(to-from)*(1-(1-k)**3));if(k<1&&el.isConnected)requestAnimationFrame(f)})(t0)}
 function board(){const s=G.stage,at=G.y+[0,2,4][s],v=G.val[s];
-let h=`<div class="track">${["Začiatok","Po 2 rokoch","Po 4 rokoch"].map((t,i)=>`<span class="${i<s?"ok":i===s?"on":""}">${t}</span>`).join("")}</div><h2>${G.label}</h2><div class="yr">Rok <b>20<i>?</i><i>?</i></b>${s?`<span>o ${[0,2,4][s]} roky neskôr</span>`:""}</div><div class="card goal">🏆 V tomto leveli sa dá za 5 rokov z 10 000 $ spraviť najviac<b class="num">${money(bestAt(3))}</b></div>`;
+let h=`<div class="track">${["Začiatok","Po 2 rokoch","Po 4 rokoch"].map((t,i)=>`<span class="${i<s?"ok":i===s?"on":""}">${t}</span>`).join("")}</div><h2>${G.label}</h2><div class="yr">Rok <b>20<i>?</i><i>?</i></b>${s?`<span>o ${[0,2,4][s]} roky neskôr</span>`:""}</div>`;
 if(s)h+=`<div class="card"><div class="mute">Tvoje peniaze</div><div class="big num ${cls(v-G.val[s-1])}" id="now"></div><p>Fond S&amp;P 500 by mal <b class="num">${money(spyAt(s))}</b>.</p></div>`;
-const news=C[at].slice();G.keys.filter(k=>EGG[k]).forEach((k,j)=>news[2-j]=EGG[k].news[s]);
+const nr=rng(G.seed+"news"+s),news=C[at].map(c=>[nr(),c]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(x=>x[1]);G.keys.filter(k=>EGG[k]).forEach((k,j)=>news[2-j]=EGG[k].news[s]);
 h+=`<h2>Správy z tej doby</h2><div class="slips">${news.map(c=>`<div class="slip">${c}</div>`).join("")}</div><h2>Rozlož 10 žetónov po ${money(v/10)}</h2><p class="mute">Na jednu možnosť najviac 4.${s?" Posledný príkaz je predvyplnený.":""}</p>`;
+h+=G.jk?`<div class="card joker">🃏 Žolík už je použitý: <b>${G.jk.t==="x2"?"Dvojka":"Poistka"}</b> na ${nameOf(G.keys[G.jk.i])}</div>`:`<div class="card joker">🃏 <b>1 žolík na level:</b> ťukni na karte na <b>×2</b> (dvojnásobný zisk aj strata) alebo <b>🛡</b> (bez straty). Platí do ďalšieho kola.</div>`;
 G.keys.forEach((k,i)=>{const p=k==="CASH"?0:ret(k,at),nm=nameOf(k),hue=[...k].reduce((a,c)=>a*31+c.charCodeAt(0),7)%360;
 h+=`<div class="row${EGG[k]?" egg":""}" style="animation-delay:${.25+i*.08}s"><div class="ico" style="background:${EGG[k]?EGG[k].c:`hsl(${hue} 80% 70%)`}">${EGG[k]?EGG[k].i:nm[0]}</div><div style="min-width:0"><b>${nm}</b><div class="mute">${descOf(k)}</div><div class="num ${cls(p)}">${k==="CASH"?"0 %":pct(p)+" za posledný rok"}</div>${s?`<div class="mute">Od posledného príkazu: ${pct((factor(k,G.y,s-1)-1)*100)}</div>`:""}</div>
-<div class="step"><button data-i="${i}" data-d="-1" aria-label="Ubrať žetón: ${nm}">−</button><span class="num"></span><button data-i="${i}" data-d="1" aria-label="Pridať žetón: ${nm}">+</button></div><div class="pips"><i></i><i></i><i></i><i></i></div></div>`});
-h+=G.jk?`<div class="card joker">🃏 Žolík už je použitý: <b>${G.jk.t==="x2"?"Dvojka":"Poistka"}</b> na ${nameOf(G.keys[G.jk.i])}</div>`:`<div class="card joker"><b>🃏 Žolík (iba 1 na level)</b><p class="mute">Dvojka zdvojnásobí zisk aj stratu. Poistka zabráni strate. Platí do ďalšieho kola.</p><div class="line"><select id="jt" aria-label="Druh žolíka"><option value="">Nepoužiť teraz</option><option value="x2">Dvojka ×2</option><option value="ins">Poistka 🛡</option></select><select id="ji" aria-label="Na čo">${G.keys.map((k,i)=>k==="CASH"?"":`<option value="${i}">${nameOf(k)}</option>`).join("")}</select></div></div>`;
+<div class="step"><button data-i="${i}" data-d="-1" aria-label="Ubrať žetón: ${nm}">−</button><span class="num"></span><button data-i="${i}" data-d="1" aria-label="Pridať žetón: ${nm}">+</button></div><div class="pips"><i></i><i></i><i></i><i></i></div>${G.jk||k==="CASH"?"":`<div class="jbtn"><button data-j="x2" data-n="${i}" aria-label="Dvojka: ${nm}">🃏 ×2</button><button data-j="ins" data-n="${i}" aria-label="Poistka: ${nm}">🛡 Poistka</button></div>`}</div>`});
 if(s===2)h+=`<div class="card"><b>🔮 Tipni rok, v ktorom si začal</b><div class="big num" id="gv">${G.guess}</div><input type="range" id="gy" min="2005" max="2020" value="${G.guess}" aria-label="Tip roka"></div>`;
 h+=`<div class="bar"><span class="num" id="left"></span><b class="num" id="clk"></b><span><button id="clr">Vymazať</button> <button class="pri" id="go"></button></span></div>`;
 $("app").innerHTML=h;if(s)count($("now"),G.val[s-1],v);
-$("app").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const d=+b.dataset.d;G.alloc[b.dataset.i]+=d;beep(d>0?420+G.alloc[b.dataset.i]*110:260);if(d>0)fly(b);paint()});
-if($("jt")){$("jt").value=G.jsel.t;if(G.jsel.t)$("ji").value=G.jsel.i;const set=()=>{G.jsel={t:$("jt").value,i:+$("ji").value};beep(700)};$("jt").onchange=$("ji").onchange=set}
+$("app").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const d=+b.dataset.d;G.alloc[b.dataset.i]+=d;d>0?SFX.coin(G.alloc[b.dataset.i]):SFX.drop();if(d>0)fly(b);paint()});
+$("app").querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{const t=b.dataset.j,i=+b.dataset.n;G.jsel=G.jsel.t===t&&G.jsel.i===i?{t:"",i:0}:{t,i};G.jsel.t?SFX.joker():SFX.drop();paint()});
 if($("gy"))$("gy").oninput=e=>{G.guess=+e.target.value;$("gv").textContent=G.guess};
 $("clr").onclick=()=>{G.alloc.fill(0);beep(180,.15);paint()};
 $("go").onclick=()=>{stopClock();if(R&&R.live){G.wait=true;paint();send();tryAdvance()}else next()};
-paint();startClock();clockLabel()}
+paint();startClock();clockLabel();if(!s&&G.keys.some(k=>EGG[k]))SFX.rare()}
 let CLK=null;
 const clockOn=()=>mem.timer??!!R;
 const clockLabel=()=>{$("tmr").textContent="Časovač: "+(clockOn()?"zap.":"vyp.");$("tmr").setAttribute("aria-pressed",clockOn())};
@@ -189,11 +261,11 @@ function fly(b){if(calm||!b.animate)return;const a=b.getBoundingClientRect(),t=b
 function paint(){const used=G.alloc.reduce((a,b)=>a+b);
 $("app").querySelectorAll(".row").forEach((e,i)=>{const n=G.alloc[i],[m,p]=e.querySelectorAll("[data-i]");e.classList.toggle("has",n>0);e.querySelector(".step span").textContent=n;m.disabled=G.wait||!n;p.disabled=G.wait||n>=4||used>=10;e.querySelectorAll(".pips i").forEach((q,j)=>q.classList.toggle("f",j<n))});
 $("left").textContent=G.wait?"Zamknuté. Čaká sa na kamošov…":"Zostáva žetónov: "+(10-used);$("clr").disabled=G.wait;
-$("go").disabled=G.wait||used!==10;if($("jt"))$("jt").disabled=$("ji").disabled=G.wait;$("go").textContent=["Investovať","Prehodiť","Dokončiť"][G.stage]}
+$("go").disabled=G.wait||used!==10;$("app").querySelectorAll("[data-j]").forEach(b=>{b.disabled=G.wait;b.setAttribute("aria-pressed",G.jsel.t===b.dataset.j&&G.jsel.i===+b.dataset.n)});$("go").textContent=["Investovať","Prehodiť","Dokončiť"][G.stage]}
 function curtain(t){if(calm)return;$("curtain")?.remove();const c=document.createElement("div");c.id="curtain";c.textContent=t;document.body.append(c);setTimeout(()=>c.remove(),1600)}
-function next(){stopClock();G.wait=false;if(G.jsel.t&&!G.jk)G.jk={s:G.stage,t:G.jsel.t,i:G.jsel.i};G.jsel={t:"",i:0};advance();tune([330,440,550]);
+function next(){stopClock();SFX.cash();G.wait=false;if(G.jsel.t&&!G.jk)G.jk={s:G.stage,t:G.jsel.t,i:G.jsel.i};G.jsel={t:"",i:0};advance();
 remember();send();interlude(()=>{render();$("app").scrollIntoView({behavior:calm?"auto":"smooth"})})}
-function remember(){if(G.fresh)return;const e={seed:G.seed,label:G.label,daily:G.daily,hist:G.hist,ts:Date.now(),y:G.y,jk:G.jk,guess:G.guess,val:G.val[G.stage],spy:spyAt(G.stage),max:bestAt(G.stage)};
+function remember(){if(G.fresh)return;const e={seed:G.seed,label:G.label,daily:G.daily,hist:G.hist,ts:Date.now(),y:G.y,keys:G.keys,jk:G.jk,guess:G.guess,val:G.val[G.stage],spy:spyAt(G.stage),max:bestAt(G.stage)};
 if(G.stage<3)mem.prog[G.seed]=e;else{delete mem.prog[G.seed];if(!mem.arch.some(a=>a.seed===G.seed))mem.arch.unshift(e);mem.arch.length=Math.min(mem.arch.length,300);if(G.daily){mem.res=mem.res||{};mem.res[G.daily]=e.val>e.spy}}
 const open=Object.values(mem.prog).sort((a,b)=>b.ts-a.ts);open.slice(50).forEach(o=>delete mem.prog[o.seed]);save()}
 const BADGE={hands:["💎","Diamantové ruky","Rovnaké žetóny všetky tri kolá"],cash:["💵","Hotovostný kráľ","4 žetóny v hotovosti v každom kole"],beat:["📈","Trh porazený","Lepší ako S&P 500"],wolf:["🐺","Vlk z Wall Street","Aspoň 70 % z maxima"],time:["🔮","Cestovateľ v čase","Presný tip roka"],VTX:["▶","Našiel Vetexa","Tajný level"],DRC:["🥥","Kokosový doktor","Vzácny level"],ZEM:["🥔","Zemiakový magnát","Vzácny level"]};
@@ -202,7 +274,7 @@ mem.badges=mem.badges||{};if(!G.fresh){got.forEach(b=>mem.badges[b]=1);save()}co
 return`<div class="card">🔮 Tvoj tip: <b>${+G.guess}</b>. ${d?`Vedľa o ${d} ${d===1?"rok":d<5?"roky":"rokov"}.`:"Presný zásah!"}${G.jk?`<br>🃏 Žolík: ${G.jk.t==="x2"?"Dvojka":"Poistka"} na ${nameOf(G.keys[G.jk.i])}. Maximum sa počíta bez žolíka.`:""}</div>${got.length?`<h2>Získané odznaky</h2><div class="badges">${got.map(badge).join("")}</div>`:""}`}
 const badge=(b,i)=>`<div class="badge" style="animation-delay:${i*.15}s"><span>${BADGE[b][0]}</span><b>${BADGE[b][1]}</b><small>${BADGE[b][2]}</small></div>`;
 const title=e=>e.daily?"Denná hra "+e.daily.split("-").reverse().join("."):e.label;
-function archive(){leave();dropFx();stopClock();for(const e of[...mem.arch,...Object.values(mem.prog)])if(!e.max){const keep=G;G=puzzle(e.seed);e.max=bestAt(e.hist.length);G=keep}save();for(const i of["mDaily","mFree"])$(i).setAttribute("aria-pressed",false);$("mArch").setAttribute("aria-pressed",true);
+function archive(){leave();dropFx();stopClock();view("game");for(const e of[...mem.arch,...Object.values(mem.prog)])if(!e.max){const keep=G;G=e.keys?{y:e.y,keys:e.keys}:puzzle(e.seed,true);e.max=bestAt(e.hist.length);G=keep}save();for(const i of["mDaily","mFree"])$(i).setAttribute("aria-pressed",false);$("mArch").setAttribute("aria-pressed",true);
 const A=mem.arch,P=Object.values(mem.prog).sort((a,b)=>b.ts-a.ts),wins=A.filter(e=>e.val>e.spy).length,best=A.reduce((m,e)=>Math.max(m,e.val),0);
 const row=(e,i,done)=>`<div class="card item" style="animation-delay:${Math.min(i,12)*.06}s"><div><b>${esc(title(e))}</b><div class="mute">${new Date(e.ts).toLocaleString("sk-SK",{dateStyle:"medium",timeStyle:"short"})}${done?" · rok "+(+e.y):" · rozohrané"}</div><div class="num ${cls(e.val-e.spy)}">${money(e.val)} <span class="mute">S&amp;P ${money(e.spy)}</span></div>${e.max?`<div class="num" style="color:var(--gold)">Max ${money(e.max)}</div>`:""}</div><button data-s="${esc(e.seed)}">${done?"Pozrieť":"Pokračovať"}</button></div>`;
 $("app").innerHTML=`<h2>Archív</h2><div class="card num">Dohrané hry: ${A.length}<br>Porazený trh: ${wins}<br>Rekord: ${A.length?money(best):"zatiaľ žiadny"}</div>
@@ -212,6 +284,9 @@ ${P.length?"<h2>Rozohrané</h2>"+P.map((e,i)=>row(e,i,false)).join(""):""}<h2>Do
 $("app").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const e=mem.prog[b.dataset.s]||mem.arch.find(a=>a.seed===b.dataset.s);start(e.seed,title(e),e.daily);$("app").scrollIntoView()});
 if($("wipe"))$("wipe").onclick=ev=>{const b=ev.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Naozaj vymazať? Ťukni znova";return}mem.arch=[];mem.prog={};mem.badges={};mem.res={};delete mem.done;mem.rounds={};save();showStats();archive()};
 $("app").scrollIntoView({behavior:calm?"auto":"smooth"})}
+function view(v){document.querySelector("main").dataset.v=v}
+function home(){stopClock();dropFx();leave();G=null;document.documentElement.dataset.egg="";view("home");showStats();clockLabel();scrollTo(0,0)}
+function howto(){const el=document.createElement("div");el.id="how2";el.innerHTML=`<div class="card"><h2>Ako hrať</h2>${[["💰","Dostaneš 10 000 $ a 10 žetónov. Na jednu možnosť najviac 4."],["📰","Čítaj správy a hádaj, aký je rok."],["🔁","Po 2 a po 4 rokoch môžeš žetóny prehodiť."],["🃏","Raz za level použi žolíka priamo na karte."],["👥","S kamošmi zadajte rovnaký kód."]].map((x,i)=>`<p class="step2" style="animation-delay:${i*.12}s"><span>${x[0]}</span>${x[1]}</p>`).join("")}<button class="pri" id="ok">Jasné, ideme!</button></div>`;document.body.append(el);$("ok").onclick=()=>{el.remove();mem.seen=1;save()}}
 let FX=null;
 function dropFx(){if(!FX)return;cancelAnimationFrame(FX.raf);clearTimeout(FX.timer);FX.el.remove();FX=null}
 function interlude(done){dropFx();if(calm){done();return}
@@ -224,13 +299,13 @@ el.innerHTML=`<div class="in"><h2>${["O dva roky neskôr…","Ďalšie dva roky 
 ${moves.map((m,i)=>`<div class="mv${m.c?" mine":""}" style="animation-delay:${.5+i*.22}s"><span>${m.n}${m.c?` <b>×${m.c}</b>`:""}</span><em><i class="${m.p<0?"neg":""}" style="width:${Math.max(2,Math.abs(m.p)/max*100)}%;animation-delay:${.7+i*.22}s"></i></em><span class="num ${cls(m.p)}">${pct(m.p)}</span></div>`).join("")}
 ${R&&R.live?`<div class="line" style="justify-content:center">${RX.map(e=>`<button data-rx="${e}" aria-label="Reakcia ${e}">${e}</button>`).join("")}</div>`:""}
 <button class="pri" id="fgo">${G.stage<3?"Pokračovať":"Odhaliť rok"}</button></div>`;
-document.body.append(el);FX={el};
+document.body.append(el);FX={el};SFX.whoosh();
 const finish=()=>{dropFx();done()};el.querySelectorAll("[data-rx]").forEach(b=>b.onclick=()=>react(b.dataset.rx));$("fgo").onclick=finish;$("fgo").focus({preventScroll:true});
 const c=$("fc"),x=c.getContext("2d"),dpr=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;x.scale(dpr,dpr);
 const all=[...you,...spy,...top],pad=(Math.max(...all)-Math.min(...all))*.15||100,lo=Math.min(...all)-pad,hi=Math.max(...all)+pad,N=you.length-1;
 const X=i=>10+i/N*(w-30),Y=v=>h-10-(v-lo)/(hi-lo)*(h-20),at=(d,t)=>{const i=Math.min(N-1,Math.floor(t*N)),f=t*N-i;return d[i]+(d[i+1]-d[i])*f};
 const wob=(t,k)=>(Math.sin(t*47+k)+Math.sin(t*113+k*3)*.6)*(hi-lo)*.018*Math.sin(Math.PI*((t*N)%1));
-if(factor("SPY",G.y,s)<.85){el.classList.add("crash");const k=document.createElement("div");k.className="krach";k.textContent="💥 KRACH NA TRHU!";el.querySelector(".in").prepend(k);beep(90,.9)}
+if(factor("SPY",G.y,s)<.85){el.classList.add("crash");const k=document.createElement("div");k.className="krach";k.textContent="💥 KRACH NA TRHU!";el.querySelector(".in").prepend(k);SFX.crash()}
 const t0=performance.now();let tick=0;
 (function frame(now){const p=Math.max(0,Math.min(1,(now-t0-300)/3600));x.clearRect(0,0,w,h);x.lineWidth=1;x.strokeStyle="#8b6cff33";for(let i=0;i<5;i++){x.beginPath();x.moveTo(0,h*i/4);x.lineTo(w,h*i/4);x.stroke()}
 const line=(d,col,k,fill)=>{const pts=[];for(let i=0;i<=120;i++){const t=Math.min(p,i/120);pts.push([X(t*N),Y(at(d,t)+wob(t,k))]);if(i/120>=p)break}
@@ -240,7 +315,7 @@ path();x.strokeStyle=col;x.lineWidth=fill?4:2.5;x.lineJoin="round";x.shadowColor
 line(top,"#ffd23f",5,false);line(spy,"#aaa2d4",2,false);line(you,"#2ee6d6",9,true);
 const cur=at(you,p),ch=(cur/v0-1)*100;$("fv").textContent=money(cur);$("fv").className="big num "+cls(ch);$("fd").textContent=(ch<0?"▼ ":"▲ ")+pct(ch);$("fd").className="num "+cls(ch);
 $("fy").textContent="Rok 20?? + "+([0,2,4][s]+Math.ceil(p*N));
-if(p<1){if(now-tick>140){tick=now;beep(220+Math.max(0,Math.min(600,(cur/v0)*220)),.04)}FX.raf=requestAnimationFrame(frame)}else{const win=v1>spy[N];el.classList.add(v1>=v0?"good":"bad");tune(v1>=v0?[523,784]:[300,200]);$("fd").textContent+=win?" · vedieš nad trhom!":" · trh je zatiaľ pred tebou";if(win&&G.stage<3)confetti(50);FX.timer=setTimeout(finish,8000)}})(t0)}
+if(p<1){if(now-tick>140){tick=now;beep(220+Math.max(0,Math.min(600,(cur/v0)*220)),.04)}FX.raf=requestAnimationFrame(frame)}else{const win=v1>spy[N];el.classList.add(v1>=v0?"good":"bad");v1>=v0?SFX.win():SFX.lose();$("fd").textContent+=win?" · vedieš nad trhom!":" · trh je zatiaľ pred tebou";if(win&&G.stage<3)confetti(50);FX.timer=setTimeout(finish,8000)}})(t0)}
 function showStats(){const res=mem.res||{},n=Object.keys(res).length,w=Object.values(res).filter(Boolean).length;let d=new Date(),k=0;if(!(iso(d)in res))d.setDate(d.getDate()-1);while(iso(d)in res){k++;d.setDate(d.getDate()-1)}
 $("stats").textContent=n?`Séria dní: ${k} · Odohraté dni: ${n} · Porazený trh: ${w}`:"Zatiaľ žiadna dokončená denná hra."}
 function plans(){const a=[];(function go(p,left){if(p.length===6){if(left<=4)a.push([...p,left]);return}for(let n=0;n<=Math.min(4,left);n++)go([...p,n],left-n)})([],10);return a}
@@ -259,8 +334,8 @@ $("app").innerHTML=`<div class="yr">Rok <b>${G.y}</b><span>vtedy si začal inves
 ${eggs.map(k=>`<div class="card moon"><span class="rk" aria-hidden="true">${EGG[k].rk}</span><b>${k==="VTX"?"Našiel si tajný level!":"VZÁCNY LEVEL!"}</b><p>${EGG[k].msg}</p><p>${G.hist.some(a=>a[G.keys.indexOf(k)])?"A ty si pri tom bol. Rešpekt!":"Škoda, tentoraz bez teba."}</p></div>`).join("")}${extras(v,spy,best)}
 ${chart()}<h2>Čo sa stalo</h2><div class="tw"><table class="num"><tr><th>Aktívum</th>${yrs.map(y=>`<th>${y}</th>`).join("")}<th>Žetóny</th></tr>${[...G.keys,"SPY"].map((k,i)=>`<tr style="animation-delay:${i*.1}s"><td>${nameOf(k)}</td>${yrs.map(y=>`<td class="${cls(ret(k,y))}">${pct(ret(k,y))}</td>`).join("")}<td>${k==="SPY"?"":G.hist.map(a=>a[i]).join(" / ")}</td></tr>`).join("")}</table></div>
 <h2>Pochváľ sa</h2><textarea id="sh" rows="3" readonly aria-label="Výsledok">${share}</textarea><div class="line"><button id="cp">Kopírovať výsledok</button><button id="redo">Hrať znova (nezapíše sa)</button><button class="pri" id="again">${R?"Ďalší level":"Náhodná hra"}</button></div>`;
-count($("final"),10000,v);if(v>spy||had){confetti(had?220:110);tune(had?[392,523,659,784,1046,1318]:[523,659,784,1046])}else tune([300,240,180]);
-$("cp").onclick=()=>{const f=()=>$("sh").select();try{navigator.clipboard.writeText(share).then(()=>$("cp").textContent="Skopírované",f)}catch(e){f()}};$("again").onclick=random;$("redo").onclick=()=>{start(G.seed,G.label,G.daily,true);send();roomUI()}}
+count($("final"),10000,v);if(v>spy||had){confetti(had?220:110);SFX.win();if(had)setTimeout(SFX.rare,900)}else SFX.lose();
+$("cp").onclick=()=>{const f=()=>$("sh").select();try{navigator.clipboard.writeText(share).then(()=>$("cp").textContent="Skopírované",f)}catch(e){f()}};$("again").onclick=random;$("redo").onclick=()=>{const P={y:G.y,keys:G.keys};start(G.seed,G.label,G.daily,true);Object.assign(G,P);render();send();roomUI()}}
 function daily(d){leave();start("day"+d,d===iso(new Date())?"Dnešná hra":"Hra z "+d.split("-").reverse().join("."),d)}
 function random(){if(R){newRound();return}start("free"+Math.random(),"Náhodná hra",null)}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -303,17 +378,17 @@ else{const ps=Object.values(R.players).sort((a,b)=>b.stage-a.stage||b.val-a.val)
 h=`<div class="mute">Kód levelu · level ${R.round}</div><div class="code num">${esc(R.code)}</div>
 ${R.live?`<p class="mute">${esc(R.status)}</p>${ps.map((p,i)=>`<div class="pl"><i style="width:${Math.round((+p.val||0)/top*100)}%"></i><span>${i+1}. ${av(p.av)} ${esc(p.name)}${chips(p)?`<small>${esc(chips(p))}</small>`:""}</span><span class="num">${p.round!==R.round?"pripája sa":p.stage===3?money(+p.val):p.locked>p.stage?"zamknuté ✓":money(+p.val)+" · vyberá"}</span></div>`).join("")}${podium()}<div class="line">${RX.map(e=>`<button data-rx="${e}" aria-label="Reakcia ${e}">${e}</button>`).join("")}</div>`:`<p class="mute">Živá tabuľka tu nefunguje. Kamoši s rovnakým kódom majú rovnaké levely, výsledky si porovnajte v hovore.</p>`}
 <div class="line">${R.live&&location.protocol.startsWith("http")?'<button id="inv">Kopírovať pozvánku</button>':""}${R.host||!R.live?'<button id="nr">Ďalší level</button>':""}<button id="lv">Odísť</button></div>`}
-if(h===last)return;last=h;$("room").innerHTML=h;
+$("room").classList.toggle("live",!!R);if(h===last)return;last=h;$("room").innerHTML=h;
 if(!R){const go=()=>{const c=$("jc").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c)join(c);else $("jc").focus()};$("jn").onclick=go;$("avb").onclick=e=>{mem.av=AV[(AV.indexOf(av(mem.av))+1)%AV.length];save();e.target.textContent=mem.av;last="";beep(600)};$("jc").onkeydown=e=>{if(e.key==="Enter")go()};$("mk").onclick=()=>{$("jc").value=newCode();go()}}
-else{$("room").querySelectorAll("[data-rx]").forEach(b=>b.onclick=()=>react(b.dataset.rx));$("lv").onclick=()=>{leave();random()};if($("nr"))$("nr").onclick=newRound;if($("inv"))$("inv").onclick=e=>{const u=location.href,b=e.target;try{navigator.clipboard.writeText(u).then(()=>b.textContent="Skopírované",()=>b.textContent=u)}catch(x){b.textContent=u}}}}
-$("tmr").onclick=()=>{mem.timer=!clockOn();save();clockLabel();if($("clk"))startClock()};$("mArch").onclick=archive;$("mDaily").onclick=()=>daily(iso(new Date()));$("mFree").onclick=()=>{leave();random()};
-const sl=()=>{$("snd").textContent="Zvuk: "+(mem.mute?"vyp.":"zap.");$("snd").setAttribute("aria-pressed",!mem.mute)};$("snd").onclick=()=>{mem.mute=!mem.mute;save();sl();beep(600)};sl();
-$("tp").textContent=Object.values(D).map(d=>"▲ "+d[0]+"   ").join("").repeat(2);
+else{$("room").querySelectorAll("[data-rx]").forEach(b=>b.onclick=()=>react(b.dataset.rx));$("lv").onclick=home;if($("nr"))$("nr").onclick=newRound;if($("inv"))$("inv").onclick=e=>{const u=location.href,b=e.target;try{navigator.clipboard.writeText(u).then(()=>b.textContent="Skopírované",()=>b.textContent=u)}catch(x){b.textContent=u}}}}
+$("tmr").onclick=()=>{mem.timer=!clockOn();save();clockLabel();if($("clk"))startClock()};$("menu").onclick=home;$("how").onclick=howto;$("mArch").onclick=archive;$("mDaily").onclick=()=>daily(iso(new Date()));$("mFree").onclick=()=>{leave();random()};
+const sl=()=>{$("snd").textContent="Zvuk: "+(mem.mute?"vyp.":"zap.");$("snd").setAttribute("aria-pressed",!mem.mute)};$("snd").onclick=()=>{mem.mute=!mem.mute;save();sl();if(!mem.mute)SFX.win()};sl();
+$("tp").textContent=Object.values(D).slice(1).map(d=>"▲ "+d[0]+"   ").join("").repeat(2);
 $("day").max=iso(new Date());$("day").onchange=e=>{const d=e.target.value;if(d&&d<=iso(new Date()))daily(d)};
 (function(){const c=$("bg"),x=c.getContext("2d"),b=Array.from({length:34},()=>({x:Math.random(),y:Math.random(),h:12+Math.random()*50,s:.0003+Math.random()*.0009,u:Math.random()<.6}));
 function draw(){const w=c.width=c.clientWidth,h=c.height=c.clientHeight;for(const o of b){o.y-=o.s;if(o.y<-.1){o.y=1.1;o.x=Math.random()}x.fillStyle=x.strokeStyle=o.u?"#43eb9a2e":"#ff6b8b26";const px=o.x*w,py=o.y*h;x.fillRect(px,py,7,o.h);x.beginPath();x.moveTo(px+3.5,py-10);x.lineTo(px+3.5,py+o.h+10);x.stroke()}if(!calm)requestAnimationFrame(draw)}draw()})();
-for(const[d,hist]of Object.entries(mem.done||{})){if(!mem.arch.some(a=>a.seed==="day"+d)){start("day"+d,"",d,true);hist.forEach(a=>{G.alloc=a.slice();advance()});G.fresh=false;remember()}}delete mem.done;save();
-daily(iso(new Date()));roomUI();
+for(const[d,hist]of Object.entries(mem.done||{})){const k="day"+d;if(!mem.arch.some(a=>a.seed===k)){mem.prog[k]={seed:k,daily:d,hist,ts:Date.now()};start(k,"Denná hra",d);remember()}}delete mem.done;save();
+roomUI();showStats();clockLabel();view("home");if(!mem.seen)howto();
 </script>
 
 </body></html>
