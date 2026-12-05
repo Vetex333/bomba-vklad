@@ -45,6 +45,7 @@ textarea{width:100%;box-sizing:border-box;background:var(--solid);color:var(--fg
 #fx{position:fixed;inset:0;z-index:25;overflow:auto;background:radial-gradient(circle at 50% 0,#2a1f6b,#0b0822 70%);padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 24px);animation:wipe .6s ease-out}@keyframes wipe{from{clip-path:circle(0 at 50% 90%)}to{clip-path:circle(150% at 50% 90%)}}
 #fx .in{max-width:620px;margin:auto;text-align:center}#fx h2{margin-top:0}#fc{display:block;width:100%;height:min(240px,32vh);border:1px solid var(--line);border-radius:16px;margin-top:8px;background:#0006}#fx.good #fc{animation:flashg 1s 2}#fx.bad #fc{animation:shake .5s}@keyframes flashg{50%{box-shadow:0 0 40px var(--up)}}@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 .mv{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 4.8rem;gap:8px;align-items:center;text-align:left;font-size:.82rem;padding:5px 8px;border-radius:9px;animation:slide .45s ease-out backwards}.mv>span:last-child{text-align:right}.mv.mine{background:#8b6cff30}.mv b{color:var(--gold)}.mv em{height:9px;border-radius:9px;background:#ffffff12;overflow:hidden}.mv i{display:block;height:100%;border-radius:9px;background:var(--up);transform-origin:left;animation:grow 1.4s cubic-bezier(.2,.9,.3,1) backwards}.mv i.neg{background:var(--down)}@keyframes grow{from{transform:scaleX(0)}}#fx button{margin-top:14px;min-width:200px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;animation:rise .45s ease-out backwards}.item>div{min-width:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#curtain,.rk{display:none}}
 </style>
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -53,7 +54,7 @@ textarea{width:100%;box-sizing:border-box;background:var(--solid);color:var(--fg
 <p>Na konci tajného roka dostaneš 10 000 $. Investuj ich, dvakrát môžeš prehodiť a skús za päť rokov poraziť index S&amp;P 500.</p>
 <div class="tape num" aria-hidden="true"><div id="tp"></div></div>
 <div class="room" id="room"></div>
-<nav><button id="mDaily">Dnes</button><button id="mFree">Náhodná hra</button><button id="snd" aria-pressed="true">Zvuk: zap.</button><label class="mute" for="day">Starší deň</label><input type="date" id="day"></nav>
+<nav><button id="mDaily">Dnes</button><button id="mFree">Náhodná hra</button><button id="mArch">Archív</button><button id="snd" aria-pressed="true">Zvuk: zap.</button><label class="mute" for="day">Starší deň</label><input type="date" id="day"></nav>
 <p class="mute" id="stats"></p>
 <div id="app"></div>
 <p class="mute" style="margin-top:32px">Výnosy sú zaokrúhlené odhady z vedomostí AI modelu a neboli overené v trhových dátach, najmenej presné sú komodity. Správy sú napísané pre túto hru, nie sú to citáty z médií. Čísla kanála Vetex sú úplne vymyslené. Je to hra, nie finančné poradenstvo.</p>
@@ -112,6 +113,7 @@ const $=id=>document.getElementById(id),money=v=>Math.round(v).toLocaleString("s
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let mem={};try{mem=JSON.parse(localStorage.hd||"{}")}catch(e){}
 const save=()=>{try{localStorage.hd=JSON.stringify(mem)}catch(e){}};
+mem.arch=mem.arch||[];mem.prog=mem.prog||{};mem.rounds=mem.rounds||{};
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 function rng(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 let G,R=null,AC;
@@ -126,12 +128,16 @@ return{y,keys}}
 const PER=[[1,2],[3,4],[5]];
 const factor=(k,y,s)=>PER[s].reduce((f,i)=>f*(1+ret(k,y+i)/100),1);
 const gain=(a,s)=>a.reduce((t,n,i)=>t+n/10*factor(G.keys[i],G.y,s),0);
+const bestPlan=s=>{const a=G.keys.map(()=>0);G.keys.map((k,i)=>[factor(k,G.y,s),i]).sort((x,y)=>y[0]-x[0]).slice(0,3).forEach((x,j)=>a[x[1]]=[4,4,2][j]);return a};
+const bestAt=n=>PER.slice(0,n).reduce((t,_,s)=>t*gain(bestPlan(s),s),10000);
+function bestPath(s){const a=bestPlan(s),v=bestAt(s);return PER[s].map((_,n)=>v*a.reduce((t,c,j)=>t+c/10*PER[s].slice(0,n+1).reduce((f,y)=>f*(1+ret(G.keys[j],G.y+y)/100),1),0))}
 const spyAt=n=>PER.slice(0,n).reduce((f,_,i)=>f*factor("SPY",G.y,i),1)*10000;
 function beep(f,d=.08,when=0){if(mem.mute)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
 const tune=a=>a.forEach((f,i)=>beep(f,.18,i*.11));
-function start(seed,label,daily){dropFx();G={...puzzle(seed),wait:false,label,daily,stage:0,alloc:[0,0,0,0,0,0,0],hist:[],val:[10000]};
-const done=daily&&mem.done&&mem.done[daily];
-if(done){done.forEach(a=>{G.alloc=a.slice();advance()})}
+function start(seed,label,daily,fresh){dropFx();G={...puzzle(seed),seed,fresh,wait:false,label,daily,stage:0,alloc:[0,0,0,0,0,0,0],hist:[],val:[10000]};
+const old=!fresh&&(mem.arch.find(e=>e.seed===seed)||mem.prog[seed]);
+if(old){old.hist.forEach(a=>{G.alloc=a.slice();advance()})}
+$("mArch").setAttribute("aria-pressed",false);
 $("mDaily").setAttribute("aria-pressed",daily===iso(new Date()));$("mFree").setAttribute("aria-pressed",!daily&&!R);render()}
 function advance(){G.hist.push(G.alloc.slice());G.val.push(G.val[G.stage]*gain(G.alloc,G.stage));G.stage++}
 function render(){showStats();G.stage<3?board():reveal()}
@@ -157,21 +163,35 @@ $("left").textContent=G.wait?"Zamknuté. Čaká sa na kamošov…":"Zostáva že
 $("go").disabled=G.wait||used!==10;$("go").textContent=["Investovať","Prehodiť","Dokončiť"][G.stage]}
 function curtain(t){if(calm)return;$("curtain")?.remove();const c=document.createElement("div");c.id="curtain";c.textContent=t;document.body.append(c);setTimeout(()=>c.remove(),1600)}
 function next(){G.wait=false;advance();tune([330,440,550]);
-if(G.stage===3&&G.daily){mem.done=mem.done||{};mem.done[G.daily]=G.hist;mem.res=mem.res||{};mem.res[G.daily]=G.val[3]>spyAt(3);save()}send();interlude(()=>{render();$("app").scrollIntoView({behavior:calm?"auto":"smooth"})})}
+remember();send();interlude(()=>{render();$("app").scrollIntoView({behavior:calm?"auto":"smooth"})})}
+function remember(){if(G.fresh)return;const e={seed:G.seed,label:G.label,daily:G.daily,hist:G.hist,ts:Date.now(),y:G.y,val:G.val[G.stage],spy:spyAt(G.stage),max:bestAt(G.stage)};
+if(G.stage<3)mem.prog[G.seed]=e;else{delete mem.prog[G.seed];if(!mem.arch.some(a=>a.seed===G.seed))mem.arch.unshift(e);mem.arch.length=Math.min(mem.arch.length,300);if(G.daily){mem.res=mem.res||{};mem.res[G.daily]=e.val>e.spy}}
+const open=Object.values(mem.prog).sort((a,b)=>b.ts-a.ts);open.slice(50).forEach(o=>delete mem.prog[o.seed]);save()}
+const title=e=>e.daily?"Denná hra "+e.daily.split("-").reverse().join("."):e.label;
+function archive(){leave();dropFx();for(const e of[...mem.arch,...Object.values(mem.prog)])if(!e.max){const keep=G;G=puzzle(e.seed);e.max=bestAt(e.hist.length);G=keep}save();for(const i of["mDaily","mFree"])$(i).setAttribute("aria-pressed",false);$("mArch").setAttribute("aria-pressed",true);
+const A=mem.arch,P=Object.values(mem.prog).sort((a,b)=>b.ts-a.ts),wins=A.filter(e=>e.val>e.spy).length,best=A.reduce((m,e)=>Math.max(m,e.val),0);
+const row=(e,i,done)=>`<div class="card item" style="animation-delay:${Math.min(i,12)*.06}s"><div><b>${esc(title(e))}</b><div class="mute">${new Date(e.ts).toLocaleString("sk-SK",{dateStyle:"medium",timeStyle:"short"})}${done?" · rok "+(+e.y):" · rozohrané"}</div><div class="num ${cls(e.val-e.spy)}">${money(e.val)} <span class="mute">S&amp;P ${money(e.spy)}</span></div>${e.max?`<div class="num" style="color:var(--gold)">Max ${money(e.max)}</div>`:""}</div><button data-s="${esc(e.seed)}">${done?"Pozrieť":"Pokračovať"}</button></div>`;
+$("app").innerHTML=`<h2>Archív</h2><div class="card num">Dohrané hry: ${A.length}<br>Porazený trh: ${wins}<br>Rekord: ${A.length?money(best):"zatiaľ žiadny"}</div>
+${P.length?"<h2>Rozohrané</h2>"+P.map((e,i)=>row(e,i,false)).join(""):""}<h2>Dohrané</h2>${A.length?A.map((e,i)=>row(e,i,true)).join(""):'<p class="mute">Dohraj prvú hru a objaví sa tu.</p>'}
+<p class="mute">Archív je uložený iba v tomto prehliadači na tomto zariadení.</p>${A.length+P.length?'<button id="wipe">Vymazať archív</button>':""}`;
+$("app").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const e=mem.prog[b.dataset.s]||mem.arch.find(a=>a.seed===b.dataset.s);start(e.seed,title(e),e.daily);$("app").scrollIntoView()});
+if($("wipe"))$("wipe").onclick=ev=>{const b=ev.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Naozaj vymazať? Ťukni znova";return}mem.arch=[];mem.prog={};mem.res={};delete mem.done;mem.rounds={};save();showStats();archive()};
+$("app").scrollIntoView({behavior:calm?"auto":"smooth"})}
 let FX=null;
 function dropFx(){if(!FX)return;cancelAnimationFrame(FX.raf);clearTimeout(FX.timer);FX.el.remove();FX=null}
 function interlude(done){dropFx();if(calm){done();return}
 const s=G.stage-1,a=G.hist[s],v0=G.val[s],v1=G.val[s+1],you=[v0],spy=[s?spyAt(s):10000],base=spy[0];
 PER[s].forEach((_,n)=>{const ys=PER[s].slice(0,n+1),f=k=>ys.reduce((t,y)=>t*(1+ret(k,G.y+y)/100),1);you.push(v0*a.reduce((t,c,j)=>t+c/10*f(G.keys[j]),0));spy.push(base*f("SPY"))});
+const top=[bestAt(s),...bestPath(s)];
 const moves=G.keys.map((k,j)=>({n:nameOf(k),c:a[j],p:(factor(k,G.y,s)-1)*100})).sort((x,y)=>y.p-x.p),max=Math.max(1,...moves.map(m=>Math.abs(m.p)));
 const el=document.createElement("div");el.id="fx";el.setAttribute("role","dialog");el.setAttribute("aria-label","Vývoj trhu");
-el.innerHTML=`<div class="in"><h2>${["O dva roky neskôr…","Ďalšie dva roky ubehli…","Posledný rok!"][s]}</h2><div class="mute num" id="fy"></div><div class="big num" id="fv"></div><div class="num" id="fd"></div><canvas id="fc" aria-hidden="true"></canvas><p class="mute"><b style="color:var(--acc2)">Ty</b> · Sivá: S&amp;P 500</p>
+el.innerHTML=`<div class="in"><h2>${["O dva roky neskôr…","Ďalšie dva roky ubehli…","Posledný rok!"][s]}</h2><div class="mute num" id="fy"></div><div class="big num" id="fv"></div><div class="num" id="fd"></div><canvas id="fc" aria-hidden="true"></canvas><p class="mute"><b style="color:var(--acc2)">Ty</b> · <b style="color:var(--gold)">Maximum: ${money(top[top.length-1])}</b> · Sivá: S&amp;P 500</p>
 ${moves.map((m,i)=>`<div class="mv${m.c?" mine":""}" style="animation-delay:${.5+i*.22}s"><span>${m.n}${m.c?` <b>×${m.c}</b>`:""}</span><em><i class="${m.p<0?"neg":""}" style="width:${Math.max(2,Math.abs(m.p)/max*100)}%;animation-delay:${.7+i*.22}s"></i></em><span class="num ${cls(m.p)}">${pct(m.p)}</span></div>`).join("")}
 <button class="pri" id="fgo">${G.stage<3?"Pokračovať":"Odhaliť rok"}</button></div>`;
 document.body.append(el);FX={el};
 const finish=()=>{dropFx();done()};$("fgo").onclick=finish;$("fgo").focus({preventScroll:true});
 const c=$("fc"),x=c.getContext("2d"),dpr=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;x.scale(dpr,dpr);
-const all=[...you,...spy],pad=(Math.max(...all)-Math.min(...all))*.15||100,lo=Math.min(...all)-pad,hi=Math.max(...all)+pad,N=you.length-1;
+const all=[...you,...spy,...top],pad=(Math.max(...all)-Math.min(...all))*.15||100,lo=Math.min(...all)-pad,hi=Math.max(...all)+pad,N=you.length-1;
 const X=i=>10+i/N*(w-30),Y=v=>h-10-(v-lo)/(hi-lo)*(h-20),at=(d,t)=>{const i=Math.min(N-1,Math.floor(t*N)),f=t*N-i;return d[i]+(d[i+1]-d[i])*f};
 const wob=(t,k)=>(Math.sin(t*47+k)+Math.sin(t*113+k*3)*.6)*(hi-lo)*.018*Math.sin(Math.PI*((t*N)%1));
 const t0=performance.now();let tick=0;
@@ -180,7 +200,7 @@ const line=(d,col,k,fill)=>{const pts=[];for(let i=0;i<=120;i++){const t=Math.mi
 const path=()=>{x.beginPath();pts.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q))},end=pts[pts.length-1];
 if(fill){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#2ee6d666");g.addColorStop(1,"#2ee6d600");path();x.lineTo(end[0],h);x.lineTo(10,h);x.fillStyle=g;x.fill()}
 path();x.strokeStyle=col;x.lineWidth=fill?4:2.5;x.lineJoin="round";x.shadowColor=col;x.shadowBlur=fill?14:0;x.stroke();x.beginPath();x.arc(...end,(fill?6:4)+Math.sin(now/110),0,7);x.fillStyle=col;x.fill();x.shadowBlur=0};
-line(spy,"#aaa2d4",2,false);line(you,"#2ee6d6",9,true);
+line(top,"#ffd23f",5,false);line(spy,"#aaa2d4",2,false);line(you,"#2ee6d6",9,true);
 const cur=at(you,p),ch=(cur/v0-1)*100;$("fv").textContent=money(cur);$("fv").className="big num "+cls(ch);$("fd").textContent=(ch<0?"▼ ":"▲ ")+pct(ch);$("fd").className="num "+cls(ch);
 $("fy").textContent="Rok 20?? + "+([0,2,4][s]+Math.ceil(p*N));
 if(p<1){if(now-tick>140){tick=now;beep(220+Math.max(0,Math.min(600,(cur/v0)*220)),.04)}FX.raf=requestAnimationFrame(frame)}else{const win=v1>spy[N];el.classList.add(v1>=v0?"good":"bad");tune(v1>=v0?[523,784]:[300,200]);$("fd").textContent+=win?" · vedieš nad trhom!":" · trh je zatiaľ pred tebou";if(win&&G.stage<3)confetti(50);FX.timer=setTimeout(finish,8000)}})(t0)}
@@ -189,8 +209,8 @@ $("stats").textContent=n?`Séria dní: ${k} · Odohraté dni: ${n} · Porazený 
 function plans(){const a=[];(function go(p,left){if(p.length===6){if(left<=4)a.push([...p,left]);return}for(let n=0;n<=Math.min(4,left);n++)go([...p,n],left-n)})([],10);return a}
 function chart(){let you=[10000],spy=[10000];for(let i=1;i<=5;i++){const s=i<3?0:i<5?1:2;
 you.push(G.val[s]*G.hist[s].reduce((t,n,j)=>{let f=1;for(const y of PER[s])if(y<=i)f*=1+ret(G.keys[j],G.y+y)/100;return t+n/10*f},0));spy.push(spy[i-1]*(1+ret("SPY",G.y+i)/100))}
-const all=[...you,...spy],lo=Math.min(...all),hi=Math.max(...all),path=a=>a.map((v,i)=>(i?"L":"M")+(30+i*108)+" "+(200-(v-lo)/(hi-lo||1)*170)).join("");
-return`<div class="card"><svg viewBox="0 0 600 240" role="img" aria-label="Tvoja hodnota a S&amp;P 500 po rokoch"><path class="ln" pathLength="1" stroke="var(--mute)" d="${path(spy)}"/><path class="ln" pathLength="1" stroke="var(--acc2)" d="${path(you)}"/>${you.map((_,i)=>`<text x="${30+i*108}" y="230" text-anchor="middle" font-size="17" fill="var(--mute)">${G.y+i}</text>`).join("")}</svg><p class="mute"><b style="color:var(--acc2)">Tyrkysová: ty</b> · Sivá: fond S&amp;P 500</p></div>`}
+const top=[10000,...bestPath(0),...bestPath(1),...bestPath(2)],all=[...you,...spy,...top],lo=Math.min(...all),hi=Math.max(...all),path=a=>a.map((v,i)=>(i?"L":"M")+(30+i*108)+" "+(200-(v-lo)/(hi-lo||1)*170)).join("");
+return`<div class="card"><svg viewBox="0 0 600 240" role="img" aria-label="Tvoja hodnota, S&amp;P 500 a maximum po rokoch"><path class="ln" pathLength="1" stroke="var(--gold)" d="${path(top)}"/><path class="ln" pathLength="1" stroke="var(--mute)" d="${path(spy)}"/><path class="ln" pathLength="1" stroke="var(--acc2)" d="${path(you)}"/>${you.map((_,i)=>`<text x="${30+i*108}" y="230" text-anchor="middle" font-size="17" fill="var(--mute)">${G.y+i}</text>`).join("")}</svg><p class="mute"><b style="color:var(--acc2)">Tyrkysová: ty ${money(you[5])}</b> · <b style="color:var(--gold)">Zlatá: maximum ${money(top[5])}</b> · Sivá: S&amp;P 500 ${money(spy[5])}</p><p class="mute">Z maxima si získal ${Math.round(you[5]/top[5]*100)} %.</p></div>`}
 function confetti(n){if(calm)return;for(let i=0;i<n;i++){const c=document.createElement("i");c.className="conf";c.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 90% 62%);animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()}s`;document.body.append(c);setTimeout(()=>c.remove(),5800)}}
 function reveal(){const v=G.val[3],spy=spyAt(3),P=plans(),F=[0,1,2].map(s=>P.map(a=>gain(a,s))),best=F.reduce((t,f)=>t*Math.max(...f),10000),r=rng("mc"+G.y+G.keys);let below=0;const N=50000;
 for(let i=0;i<N;i++){let t=10000;for(const f of F)t*=f[Math.floor(r()*f.length)];if(t<v-.01)below++}
@@ -201,19 +221,19 @@ $("app").innerHTML=`<div class="yr">Rok <b>${G.y}</b><span>vtedy si začal inves
 <p>${v>spy?"Porazil si":"Neporazil si"} fond S&amp;P 500, ktorý skončil na <b class="num">${money(spy)}</b>.</p><p>Si lepší než asi <b>${beat} %</b> náhodných hier. Najlepší možný plán zarobil <b class="num">${money(best)}</b>.</p>
 ${vi>=0?`<div class="card moon"><span class="rk" aria-hidden="true">🚀</span><b>Našiel si tajný level!</b><p>Kanál Vetex začal na dne a vystrelil do vesmíru.</p><p>${had?"A ty si pri tom bol. Rešpekt!":"Škoda, nevsadil si naňho."}</p></div>`:""}
 ${chart()}<h2>Čo sa stalo</h2><div class="tw"><table class="num"><tr><th>Aktívum</th>${yrs.map(y=>`<th>${y}</th>`).join("")}<th>Žetóny</th></tr>${[...G.keys,"SPY"].map((k,i)=>`<tr style="animation-delay:${i*.1}s"><td>${nameOf(k)}</td>${yrs.map(y=>`<td class="${cls(ret(k,y))}">${pct(ret(k,y))}</td>`).join("")}<td>${k==="SPY"?"":G.hist.map(a=>a[i]).join(" / ")}</td></tr>`).join("")}</table></div>
-<h2>Pochváľ sa</h2><textarea id="sh" rows="3" readonly aria-label="Výsledok">${share}</textarea><div class="line"><button id="cp">Kopírovať výsledok</button><button class="pri" id="again">${R?"Ďalší level":"Náhodná hra"}</button></div>`;
+<h2>Pochváľ sa</h2><textarea id="sh" rows="3" readonly aria-label="Výsledok">${share}</textarea><div class="line"><button id="cp">Kopírovať výsledok</button><button id="redo">Hrať znova (nezapíše sa)</button><button class="pri" id="again">${R?"Ďalší level":"Náhodná hra"}</button></div>`;
 count($("final"),10000,v);if(v>spy||had){confetti(had?220:110);tune(had?[392,523,659,784,1046,1318]:[523,659,784,1046])}else tune([300,240,180]);
-$("cp").onclick=()=>{const f=()=>$("sh").select();try{navigator.clipboard.writeText(share).then(()=>$("cp").textContent="Skopírované",f)}catch(e){f()}};$("again").onclick=random}
+$("cp").onclick=()=>{const f=()=>$("sh").select();try{navigator.clipboard.writeText(share).then(()=>$("cp").textContent="Skopírované",f)}catch(e){f()}};$("again").onclick=random;$("redo").onclick=()=>{start(G.seed,G.label,G.daily,true);send();roomUI()}}
 function daily(d){leave();start("day"+d,d===iso(new Date())?"Dnešná hra":"Hra z "+d.split("-").reverse().join("."),d)}
 function random(){if(R){newRound();return}start("free"+Math.random(),"Náhodná hra",null)}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const newCode=()=>Array.from({length:5},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.random()*31|0]).join("");
 const canLive=()=>typeof Peer==="function"&&!/claude|anthropic/.test(location.hostname);
 const me=()=>({name:R.name,round:R.round,locked:G.stage+(G.wait?1:0),stage:G.stage,val:Math.round(G.val[G.stage])});
-const playRound=()=>start("room"+R.code+R.round,"Kód "+R.code+", level "+R.round,null);
+const playRound=()=>{mem.rounds[R.code]=R.round;save();start("room"+R.code+R.round,"Kód "+R.code+", level "+R.round,null)};
 function leave(){if(!R)return;const p=R.peer;clearInterval(R.timer);R=null;try{p&&p.destroy()}catch(e){}try{history.replaceState(null,"",location.pathname)}catch(e){}roomUI()}
 function join(code){const name=($("nm").value.trim()||"Hráč").slice(0,16);mem.name=name;save();leave();
-R={code,host:true,name,round:1,players:{},conns:{},seen:{},live:canLive(),status:"",peer:null};try{history.replaceState(null,"","#room-"+code)}catch(e){}
+R={code,host:true,name,round:mem.rounds[code]||1,players:{},conns:{},seen:{},live:canLive(),status:"",peer:null};try{history.replaceState(null,"","#room-"+code)}catch(e){}
 playRound();if(R.live)connect();roomUI();curtain("Level "+code);tune([440,660])}
 function offline(){if(!R)return;clearInterval(R.timer);R.live=false;if(G.wait)next();roomUI()}
 function connect(){const room=R,id="hindsightdesk-"+R.code;R.status="Pripája sa…";let p;
@@ -241,12 +261,13 @@ ${R.live?`<p class="mute">${esc(R.status)}</p>${ps.map((p,i)=>`<div class="pl"><
 if(h===last)return;last=h;$("room").innerHTML=h;
 if(!R){const go=()=>{const c=$("jc").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c)join(c);else $("jc").focus()};$("jn").onclick=go;$("jc").onkeydown=e=>{if(e.key==="Enter")go()};$("mk").onclick=()=>{$("jc").value=newCode();go()}}
 else{$("lv").onclick=()=>{leave();random()};if($("nr"))$("nr").onclick=newRound;if($("inv"))$("inv").onclick=e=>{const u=location.href,b=e.target;try{navigator.clipboard.writeText(u).then(()=>b.textContent="Skopírované",()=>b.textContent=u)}catch(x){b.textContent=u}}}}
-$("mDaily").onclick=()=>daily(iso(new Date()));$("mFree").onclick=()=>{leave();random()};
+$("mArch").onclick=archive;$("mDaily").onclick=()=>daily(iso(new Date()));$("mFree").onclick=()=>{leave();random()};
 const sl=()=>{$("snd").textContent="Zvuk: "+(mem.mute?"vyp.":"zap.");$("snd").setAttribute("aria-pressed",!mem.mute)};$("snd").onclick=()=>{mem.mute=!mem.mute;save();sl();beep(600)};sl();
 $("tp").textContent=Object.values(D).map(d=>"▲ "+d[0]+"   ").join("").repeat(2);
 $("day").max=iso(new Date());$("day").onchange=e=>{const d=e.target.value;if(d&&d<=iso(new Date()))daily(d)};
 (function(){const c=$("bg"),x=c.getContext("2d"),b=Array.from({length:34},()=>({x:Math.random(),y:Math.random(),h:12+Math.random()*50,s:.0003+Math.random()*.0009,u:Math.random()<.6}));
 function draw(){const w=c.width=c.clientWidth,h=c.height=c.clientHeight;for(const o of b){o.y-=o.s;if(o.y<-.1){o.y=1.1;o.x=Math.random()}x.fillStyle=x.strokeStyle=o.u?"#43eb9a2e":"#ff6b8b26";const px=o.x*w,py=o.y*h;x.fillRect(px,py,7,o.h);x.beginPath();x.moveTo(px+3.5,py-10);x.lineTo(px+3.5,py+o.h+10);x.stroke()}if(!calm)requestAnimationFrame(draw)}draw()})();
+for(const[d,hist]of Object.entries(mem.done||{})){if(!mem.arch.some(a=>a.seed==="day"+d)){start("day"+d,"",d,true);hist.forEach(a=>{G.alloc=a.slice();advance()});G.fresh=false;remember()}}delete mem.done;save();
 daily(iso(new Date()));roomUI();
 </script>
 
