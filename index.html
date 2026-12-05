@@ -1,0 +1,253 @@
+<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark}body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>BOMBA VKLAD</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700&family=JetBrains+Mono:wght@600&display=swap">
+<style>
+/* layout: neon trading floor, one column: marquee title, room, mode tabs, stage track, clue slips, asset cards, sticky order bar */
+:root{color-scheme:dark;--bg:#0b0822;--panel:#17123acc;--solid:#17123a;--fg:#f3f0ff;--mute:#aaa2d4;--line:#3a3078;--acc:#8b6cff;--acc2:#2ee6d6;--gold:#ffd23f;--up:#43eb9a;--down:#ff6b8b}
+body{background:var(--bg);color:var(--fg);font:500 15px/1.5 Manrope,system-ui,sans-serif;min-height:100%}
+#bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:660px;margin:auto;padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:Unbounded,system-ui,sans-serif;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.8rem,8.4vw,3.2rem);font-weight:800;line-height:1.25;background:linear-gradient(90deg,var(--acc2),var(--acc),#ff6bd6,var(--gold),var(--acc2));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 8s linear infinite,drop .8s cubic-bezier(.2,1.6,.4,1)}
+@keyframes flow{to{background-position:300% 0}}@keyframes drop{from{transform:translateY(-40px) scale(.9);opacity:0}}
+h2{font-size:1.15rem;margin:24px 0 10px;animation:slide .5s ease-out}@keyframes slide{from{opacity:0;transform:translateX(-30px)}}
+p{margin:6px 0}.mute{color:var(--mute);font-size:.85rem}.num{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+button{font:700 .95rem Manrope,system-ui,sans-serif;border:1px solid var(--line);background:var(--solid);color:var(--fg);border-radius:12px;padding:10px 16px;cursor:pointer;transition:transform .12s,filter .2s,box-shadow .2s}
+button:disabled{opacity:.35;cursor:default}button:not(:disabled):hover{filter:brightness(1.25);transform:translateY(-2px);box-shadow:0 6px 18px #8b6cff55}button:not(:disabled):active{transform:scale(.9)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.pri{background:linear-gradient(100deg,var(--acc),#c34fe0,var(--acc));background-size:200% 100%;border-color:transparent}.pri:not(:disabled){animation:flow2 2s linear infinite}@keyframes flow2{to{background-position:200% 0}}
+input{font:inherit;background:var(--solid);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:9px 12px;max-width:100%}
+nav,.line{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}nav [aria-pressed="true"]{border-color:var(--acc2);color:var(--acc2)}
+.tape{overflow:hidden;border-block:1px solid var(--line);white-space:nowrap;margin-top:14px}.tape div{display:inline-block;animation:tape 35s linear infinite;padding:5px 0;font-size:.78rem;color:var(--acc2)}@keyframes tape{to{transform:translateX(-50%)}}
+.card,.room{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:14px}
+.room input{width:9.5rem}.code{font-size:1.8rem;letter-spacing:.2em;color:var(--gold)}
+.pl{position:relative;display:flex;justify-content:space-between;gap:8px;padding:8px 10px;margin-top:6px;border-radius:10px;overflow:hidden;background:#ffffff0a}.pl i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8b6cff55,#2ee6d633);transition:width .8s}.pl span{position:relative;min-width:0;overflow-wrap:anywhere}
+.track{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:16px}.track span{font-size:.75rem;color:var(--mute);border-top:5px solid var(--line);padding-top:4px}.track .on{color:var(--fg);border-color:var(--acc2);animation:pulse 1.4s infinite}.track .ok{border-color:var(--acc)}@keyframes pulse{50%{border-color:var(--gold)}}
+.slips{display:grid;gap:9px}.slip{background:linear-gradient(100deg,#ffd23f,#ffae42);color:#2a1a00;font-weight:700;padding:11px 16px;border-radius:8px;box-shadow:0 8px 20px #0006;animation:deal .6s cubic-bezier(.2,1.4,.4,1) backwards}.slip:nth-child(1){rotate:-1deg}.slip:nth-child(2){rotate:.8deg;animation-delay:.15s}.slip:nth-child(3){rotate:-.4deg;animation-delay:.3s}@keyframes deal{from{opacity:0;transform:translateX(-80px) rotate(-12deg)}}
+.row{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px 12px;align-items:center;animation:rise .55s cubic-bezier(.2,1.3,.4,1) backwards;transition:border-color .25s,box-shadow .25s}@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.94)}}
+.row.has{border-color:var(--acc2);box-shadow:0 0 22px #2ee6d640}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 1rem Unbounded,sans-serif;color:#0b0822}.row.has .ico{animation:spin .6s}@keyframes spin{to{transform:rotateY(360deg)}}
+.row.egg{border-color:var(--gold);animation:rise .55s backwards,egg 2s .6s infinite}@keyframes egg{50%{box-shadow:0 0 28px #ffd23f88}}
+.step{display:flex;align-items:center;gap:6px}.step button{width:40px;height:40px;padding:0;font-size:1.3rem}.step span{min-width:2ch;text-align:center;font-size:1.3rem}
+.pips{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.pips i{height:7px;border-radius:9px;background:var(--line);transition:background .2s}.pips i.f{background:linear-gradient(90deg,var(--acc),var(--acc2));animation:pop .4s}@keyframes pop{40%{transform:scaleY(2.6)}}
+.up{color:var(--up)}.down{color:var(--down)}
+.bar{position:sticky;bottom:0;z-index:3;background:var(--solid);border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+.fly{position:fixed;width:22px;height:22px;border-radius:50%;background:var(--gold);border:4px dashed #b87900;box-sizing:border-box;pointer-events:none;z-index:30}
+#curtain{position:fixed;inset:0;z-index:40;display:grid;place-items:center;text-align:center;padding:20px;background:#0b0822f2;font:800 1.7rem/1.4 Unbounded,sans-serif;animation:curt 1.5s forwards;pointer-events:none}@keyframes curt{0%{clip-path:circle(0)}25%,70%{clip-path:circle(150%)}100%{clip-path:circle(150%);opacity:0;visibility:hidden}}
+.big{font:800 clamp(2.2rem,11vw,3.6rem)/1.3 Unbounded,sans-serif;animation:zoom .9s cubic-bezier(.2,1.7,.4,1)}@keyframes zoom{from{transform:scale(.2);opacity:0}}
+svg{width:100%;height:auto;display:block}.ln{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:draw 2.4s ease-in-out backwards}@keyframes draw{from{stroke-dashoffset:1}}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.83rem}td,th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}td:first-child,th:first-child{text-align:left}tr{animation:slide .5s backwards}
+.moon{position:relative;overflow:hidden;border-color:var(--gold);min-height:190px;text-align:center;animation:egg 2s infinite}.moon b{display:block;font:800 1.2rem/1.5 Unbounded,sans-serif;color:var(--gold)}.rk{position:absolute;font-size:2.6rem;left:8%;bottom:-10px;animation:launch 3.2s cubic-bezier(.7,0,.8,.6) infinite}@keyframes launch{0%{transform:translate(0,0)}15%{transform:translate(6px,-4px)}100%{transform:translate(420px,-300px)}}
+.conf{position:fixed;top:-14px;width:9px;height:15px;pointer-events:none;z-index:35;animation:fall linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(900deg)}}
+textarea{width:100%;box-sizing:border-box;background:var(--solid);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit}
+.yr{text-align:center;font:600 1rem Unbounded,sans-serif;color:var(--mute);margin:8px 0}.yr b{display:block;font:800 3.4rem/1.3 Unbounded,sans-serif;color:var(--gold);text-shadow:0 0 24px #ffd23f66;animation:zoom .8s cubic-bezier(.2,1.7,.4,1)}.yr i{display:inline-block;font-style:normal;animation:hop 1.2s ease-in-out infinite}.yr i+i{animation-delay:.25s}@keyframes hop{30%{transform:translateY(-10px) rotate(12deg)}}.yr span{display:block;font-size:.8rem}
+#fx{position:fixed;inset:0;z-index:25;overflow:auto;background:radial-gradient(circle at 50% 0,#2a1f6b,#0b0822 70%);padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 24px);animation:wipe .6s ease-out}@keyframes wipe{from{clip-path:circle(0 at 50% 90%)}to{clip-path:circle(150% at 50% 90%)}}
+#fx .in{max-width:620px;margin:auto;text-align:center}#fx h2{margin-top:0}#fc{display:block;width:100%;height:min(240px,32vh);border:1px solid var(--line);border-radius:16px;margin-top:8px;background:#0006}#fx.good #fc{animation:flashg 1s 2}#fx.bad #fc{animation:shake .5s}@keyframes flashg{50%{box-shadow:0 0 40px var(--up)}}@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.mv{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 4.8rem;gap:8px;align-items:center;text-align:left;font-size:.82rem;padding:5px 8px;border-radius:9px;animation:slide .45s ease-out backwards}.mv>span:last-child{text-align:right}.mv.mine{background:#8b6cff30}.mv b{color:var(--gold)}.mv em{height:9px;border-radius:9px;background:#ffffff12;overflow:hidden}.mv i{display:block;height:100%;border-radius:9px;background:var(--up);transform-origin:left;animation:grow 1.4s cubic-bezier(.2,.9,.3,1) backwards}.mv i.neg{background:var(--down)}@keyframes grow{from{transform:scaleX(0)}}#fx button{margin-top:14px;min-width:200px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#curtain,.rk{display:none}}
+</style>
+<canvas id="bg" aria-hidden="true"></canvas>
+<main>
+<h1>BOMBA VKLAD</h1>
+<p>Na konci tajného roka dostaneš 10 000 $. Investuj ich, dvakrát môžeš prehodiť a skús za päť rokov poraziť index S&amp;P 500.</p>
+<div class="tape num" aria-hidden="true"><div id="tp"></div></div>
+<div class="room" id="room"></div>
+<nav><button id="mDaily">Dnes</button><button id="mFree">Náhodná hra</button><button id="snd" aria-pressed="true">Zvuk: zap.</button><label class="mute" for="day">Starší deň</label><input type="date" id="day"></nav>
+<p class="mute" id="stats"></p>
+<div id="app"></div>
+<p class="mute" style="margin-top:32px">Výnosy sú zaokrúhlené odhady z vedomostí AI modelu a neboli overené v trhových dátach, najmenej presné sú komodity. Správy sú napísané pre túto hru, nie sú to citáty z médií. Čísla kanála Vetex sú úplne vymyslené. Je to hra, nie finančné poradenstvo.</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script>
+const D={
+SPY:["Fond S&P 500","","4.8,15.8,5.1,-36.8,26.4,15.1,1.9,16,32.3,13.5,1.2,12,21.7,-4.6,31.2,18.4,28.7,-18.2,26.2,24.9,17.7"],
+AAPL:["Apple","Vyrába počítače a vreckovú elektroniku","123,18,133,-57,147,53,26,33,8,41,-3,12,48,-5,89,82,35,-26,49,31,9"],
+MSFT:["Microsoft","Operačné systémy, kancelársky softvér, servery","-1,16,21,-44,60,-7,-5,6,44,28,23,15,41,21,58,43,52,-28,58,13,16"],
+AMZN:["Amazon","Internetový obchod s rastúcou technologickou vetvou","6,-16,135,-45,162,34,-4,45,59,-22,118,11,56,28,23,76,2,-50,81,44,5"],
+NVDA:["Nvidia","Navrhuje grafické čipy","55,102,38,-76,132,-18,-10,-12,31,27,67,227,82,-31,77,122,125,-50,239,171,39"],
+NFLX:["Netflix","Požičovňa a streamovanie filmov a seriálov","119,-5,3,12,84,219,-61,34,298,-7,134,8,55,39,21,67,11,-49,65,83,5"],
+GOOGL:["Google (Alphabet)","Vyhľadávanie a internetová reklama","115,11,50,-56,102,-4,9,10,58,-5,47,2,33,-1,28,31,65,-39,58,36,66"],
+INTC:["Intel","Výrobca procesorov","8,-17,34,-44,44,6,19,-12,30,43,-3,9,31,4,31,-15,6,-47,95,-59,84"],
+XOM:["ExxonMobil","Ropný a plynárenský gigant","11,39,24,-13,-13,10,18,5,20,-6,-13,20,-4,-15,7,-36,58,87,-6,12,15"],
+KO:["Coca-Cola","Nealko nápoje predávané po celom svete","-1,23,31,-24,29,19,9,6,17,5,5,0,14,7,20,2,11,10,-4,9,15"],
+JPM:["JPMorgan Chase","Veľká americká banka","6,25,-7,-26,36,3,-20,37,37,10,8,34,26,-6,47,-6,28,-13,31,44,37"],
+BAC:["Bank of America","Bežné aj investičné bankovníctvo","3,20,-20,-63,11,-11,-58,110,35,17,-5,34,36,-15,46,-12,50,-24,5,34,28"],
+F:["Ford","Autá a pick-upy","-46,-3,-10,-66,337,68,-36,23,22,3,-5,-9,8,-34,30,-3,140,-42,10,-13,38"],
+BA:["Boeing","Dopravné lietadlá a obrana","38,28,0,-49,31,23,14,5,84,-3,14,11,93,12,3,-34,-6,-5,37,-32,23"],
+WMT:["Walmart","Veľké diskontné predajne","-10,0,5,20,-3,3,13,17,18,12,-27,16,46,-4,30,23,2,0,13,73,25"],
+MCD:["McDonald's","Reštaurácie s rýchlym občerstvením","8,35,36,9,4,18,34,-9,13,0,30,6,45,6,14,11,28,1,15,0,8"],
+DIS:["Disney","Filmy, zábavné parky a televízia","-13,44,-5,-29,45,18,1,35,56,25,13,0,5,3,34,25,-14,-44,5,25,3"],
+SBUX:["Starbucks","Sieť kaviarní","-4,18,-42,-54,144,41,45,18,48,7,49,-6,5,14,39,25,11,-13,-1,-2,-5"],
+TSLA:["Tesla","Výrobca elektromobilov",",,,,,,7,19,344,48,8,-11,46,7,26,743,50,-65,102,63,11"],
+GOLD:["Zlato","Drahý kov","18,23,31,5,24,30,10,7,-28,-2,-10,9,13,-2,18,25,-4,0,13,27,64",1],
+SILV:["Striebro","Drahý aj priemyselný kov","30,45,15,-23,48,83,-10,9,-36,-19,-12,15,6,-9,15,48,-12,3,0,21,140",1],
+OIL:["Ropa","Svetová cena ropy","44,10,46,-55,81,23,18,1,2,-44,-39,42,19,-11,17,-24,48,9,-4,-5,-15",1],
+COPP:["Meď","Priemyselný kov","45,47,-1,-54,127,31,-17,5,-9,-11,-28,22,20,-11,0,28,23,-12,1,5,32",1],
+GAS:["Zemný plyn (USA)","Palivo na kúrenie a elektrinu","60,-48,6,-18,-8,-20,-25,6,27,-18,-45,86,-21,43,-44,15,45,47,-54,20,40",1],
+BTC:["Bitcoin","Nový druh digitálnych peňazí",",,,,,,1470,186,5500,-58,35,125,1330,-73,95,303,60,-64,155,121,-6",1]};
+for(const k in D)D[k][2]=D[k][2].split(",").map(v=>v===""?null:+v);
+const VTX=[-62,-35,18,240,610,980];
+const C={2005:["Obrovský hurikán zaplavil New Orleans","Ceny domov stále rastú a banky požičiavajú čoraz ľahšie","Centrálna banka po malých krokoch dvíha úroky"],
+2006:["Ceny domov prestávajú rásť","Stránku na zdieľanie videí kúpili za obrovskú sumu","Akciové indexy sa šplhajú na viacročné maximá"],
+2007:["Hypotekárne fondy krachujú a banky priznávajú straty","Na telefón s dotykovým displejom sa stojí v rade cez noc","Ropa sa blíži k trojcifernej cene"],
+2008:["Padla slávna investičná banka","Vlády narýchlo zachraňujú banky","Úroky klesli takmer na nulu"],
+2009:["Trhy sa prudko odrazili z jarného dna","Dve veľké americké automobilky prešli bankrotom","Nezamestnanosť dosiahla dvojciferné čísla"],
+2010:["Grécko potrebuje záchranný balík","Tablet vytvoril novú kategóriu zariadení","Letu dominuje ropná havária v hlbokom mori"],
+2011:["USA prišli o najvyšší úverový rating","Dlhová kríza v Európe sa šíri","Protesty zvrhávajú vlády v arabskom svete"],
+2012:["Európska centrálna banka sľúbila zachrániť menu","Obrovská sociálna sieť vstúpila na burzu a potkla sa","Superbúrka zasiahla New York"],
+2013:["Akcie letia hore, zlato padá","Reči o menšom tlačení peňazí otriasli dlhopismi","Elektrický sedan zbiera nadšené recenzie"],
+2014:["Ceny ropy sú vo voľnom páde","Rekordný vstup čínskeho e-shopu na burzu","Dolár výrazne posilňuje"],
+2015:["Čína devalvovala menu","Prvé zvýšenie úrokov v USA po takmer desiatich rokoch","Energetické firmy škrtajú výdavky"],
+2016:["Británia odhlasovala odchod z EÚ","Developer vyhral prezidentské voľby v USA","Producenti ropy sa dohodli na znížení ťažby"],
+2017:["Podpísané veľké zníženie dane pre firmy","Kryptošialenstvo prišlo až k nedeľnému obedu","Na trhoch je nezvyčajný pokoj"],
+2018:["Obchodná vojna s Čínou sa stupňuje","Akcie sa pred sviatkami prepadli","Kryptobublina spľasla"],
+2019:["Centrálna banka otočila a znižuje úroky","Jeden typ dopravného lietadla zostáva na zemi","Streamovacie služby pribúdajú"],
+2020:["Pandémia zastavila veľkú časť sveta","Vakcíny prišli v rekordnom čase","Štátne šeky a denní obchodníci dvíhajú trhy"],
+2021:["Internetové davy vystrelili akcie predajcu hier","Lode čakajú pred prístavmi a ceny rastú","Digitálne obrázky sa predávajú za milióny"],
+2022:["Vojna na Ukrajine otriasla trhmi s energiami","Úroky rastú najrýchlejšie za desaťročia","Veľká kryptoburza skrachovala"],
+2023:["Chatbot spustil preteky v umelej inteligencii","Niekoľko regionálnych bánk padlo","Index ťahá hŕstka technologických gigantov"],
+2024:["Výdavky na dátové centrá explodujú","Začali sa obchodovať bitcoinové fondy","Úroky začínajú klesať"]};
+const $=id=>document.getElementById(id),money=v=>Math.round(v).toLocaleString("sk-SK")+" $",pct=v=>(v>0?"+":"")+Math.round(v)+" %",cls=v=>v<0?"down":"up";
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let mem={};try{mem=JSON.parse(localStorage.hd||"{}")}catch(e){}
+const save=()=>{try{localStorage.hd=JSON.stringify(mem)}catch(e){}};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function rng(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let G,R=null,AC;
+const ret=(k,y)=>k==="CASH"?0:k==="VTX"?VTX[y-G.y]:D[k][2][y-2005];
+const nameOf=k=>k==="CASH"?"Hotovosť":k==="VTX"?"YouTube kanál Vetex":D[k][0];
+const descOf=k=>k==="CASH"?"Drží hodnotu, nezarobí nič":k==="VTX"?"Malý kanál, o ktorom zatiaľ skoro nikto nevie":D[k][1];
+function puzzle(seed){const r=rng(seed),y=2005+Math.floor(r()*16);
+const pick=(com,n)=>Object.keys(D).filter(k=>k!=="SPY"&&!!D[k][3]===com&&[0,1,2,3,4,5].every(i=>D[k][2][y+i-2005]!=null)).map(k=>[r(),k]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1]);
+const keys=[...pick(false,4),...pick(true,2),"CASH"];
+const e=rng(seed+"vtx");if(seed.startsWith("roomVETEX")||e()<.2)keys[Math.floor(e()*4)]="VTX";
+return{y,keys}}
+const PER=[[1,2],[3,4],[5]];
+const factor=(k,y,s)=>PER[s].reduce((f,i)=>f*(1+ret(k,y+i)/100),1);
+const gain=(a,s)=>a.reduce((t,n,i)=>t+n/10*factor(G.keys[i],G.y,s),0);
+const spyAt=n=>PER.slice(0,n).reduce((f,_,i)=>f*factor("SPY",G.y,i),1)*10000;
+function beep(f,d=.08,when=0){if(mem.mute)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const tune=a=>a.forEach((f,i)=>beep(f,.18,i*.11));
+function start(seed,label,daily){dropFx();G={...puzzle(seed),wait:false,label,daily,stage:0,alloc:[0,0,0,0,0,0,0],hist:[],val:[10000]};
+const done=daily&&mem.done&&mem.done[daily];
+if(done){done.forEach(a=>{G.alloc=a.slice();advance()})}
+$("mDaily").setAttribute("aria-pressed",daily===iso(new Date()));$("mFree").setAttribute("aria-pressed",!daily&&!R);render()}
+function advance(){G.hist.push(G.alloc.slice());G.val.push(G.val[G.stage]*gain(G.alloc,G.stage));G.stage++}
+function render(){showStats();G.stage<3?board():reveal()}
+function count(el,from,to){if(calm){el.textContent=money(to);return}const t0=performance.now();(function f(t){const k=Math.max(0,Math.min(1,(t-t0-300)/1800));el.textContent=money(from+(to-from)*(1-(1-k)**3));if(k<1&&el.isConnected)requestAnimationFrame(f)})(t0)}
+function board(){const s=G.stage,at=G.y+[0,2,4][s],v=G.val[s];
+let h=`<div class="track">${["Začiatok","Po 2 rokoch","Po 4 rokoch"].map((t,i)=>`<span class="${i<s?"ok":i===s?"on":""}">${t}</span>`).join("")}</div><h2>${G.label}</h2><div class="yr">Rok <b>20<i>?</i><i>?</i></b>${s?`<span>o ${[0,2,4][s]} roky neskôr</span>`:""}</div>`;
+if(s)h+=`<div class="card"><div class="mute">Tvoje peniaze</div><div class="big num ${cls(v-G.val[s-1])}" id="now"></div><p>Fond S&amp;P 500 by mal <b class="num">${money(spyAt(s))}</b>.</p></div>`;
+const news=C[at].slice();if(G.keys.includes("VTX"))news[2]=["Nenápadný YouTuber nahráva ďalšie video","Jeden malý kanál začína mať čoraz viac komentárov","Algoritmus si niekoho všimol…"][s];
+h+=`<h2>Správy z tej doby</h2><div class="slips">${news.map(c=>`<div class="slip">${c}</div>`).join("")}</div><h2>Rozlož 10 žetónov po ${money(v/10)}</h2><p class="mute">Na jednu možnosť najviac 4.${s?" Posledný príkaz je predvyplnený.":""}</p>`;
+G.keys.forEach((k,i)=>{const p=k==="CASH"?0:ret(k,at),nm=nameOf(k),hue=[...k].reduce((a,c)=>a*31+c.charCodeAt(0),7)%360;
+h+=`<div class="row${k==="VTX"?" egg":""}" style="animation-delay:${.25+i*.08}s"><div class="ico" style="background:${k==="VTX"?"#ff4d4d":`hsl(${hue} 80% 70%)`}">${k==="VTX"?"▶":nm[0]}</div><div style="min-width:0"><b>${nm}</b><div class="mute">${descOf(k)}</div><div class="num ${cls(p)}">${k==="CASH"?"0 %":pct(p)+" za posledný rok"}</div>${s?`<div class="mute">Od posledného príkazu: ${pct((factor(k,G.y,s-1)-1)*100)}</div>`:""}</div>
+<div class="step"><button data-i="${i}" data-d="-1" aria-label="Ubrať žetón: ${nm}">−</button><span class="num"></span><button data-i="${i}" data-d="1" aria-label="Pridať žetón: ${nm}">+</button></div><div class="pips"><i></i><i></i><i></i><i></i></div></div>`});
+h+=`<div class="bar"><span class="num" id="left"></span><span><button id="clr">Vymazať</button> <button class="pri" id="go"></button></span></div>`;
+$("app").innerHTML=h;if(s)count($("now"),G.val[s-1],v);
+$("app").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const d=+b.dataset.d;G.alloc[b.dataset.i]+=d;beep(d>0?420+G.alloc[b.dataset.i]*110:260);if(d>0)fly(b);paint()});
+$("clr").onclick=()=>{G.alloc.fill(0);beep(180,.15);paint()};
+$("go").onclick=()=>{if(R&&R.live){G.wait=true;paint();send();tryAdvance()}else next()};
+paint()}
+function fly(b){if(calm||!b.animate)return;const a=b.getBoundingClientRect(),t=b.closest(".row").querySelector(".ico").getBoundingClientRect(),c=document.createElement("i");c.className="fly";c.style.left=a.left+9+"px";c.style.top=a.top+9+"px";document.body.append(c);const x=t.left-a.left+2,y=t.top-a.top+2;c.animate([{transform:"none"},{transform:`translate(${x/2}px,${y/2-60}px) rotate(180deg) scale(1.5)`},{transform:`translate(${x}px,${y}px) rotate(360deg) scale(.5)`}],{duration:500,easing:"ease-in-out"}).onfinish=()=>c.remove()}
+function paint(){const used=G.alloc.reduce((a,b)=>a+b);
+$("app").querySelectorAll(".row").forEach((e,i)=>{const n=G.alloc[i],[m,p]=e.querySelectorAll("[data-i]");e.classList.toggle("has",n>0);e.querySelector(".step span").textContent=n;m.disabled=G.wait||!n;p.disabled=G.wait||n>=4||used>=10;e.querySelectorAll(".pips i").forEach((q,j)=>q.classList.toggle("f",j<n))});
+$("left").textContent=G.wait?"Zamknuté. Čaká sa na kamošov…":"Zostáva žetónov: "+(10-used);$("clr").disabled=G.wait;
+$("go").disabled=G.wait||used!==10;$("go").textContent=["Investovať","Prehodiť","Dokončiť"][G.stage]}
+function curtain(t){if(calm)return;$("curtain")?.remove();const c=document.createElement("div");c.id="curtain";c.textContent=t;document.body.append(c);setTimeout(()=>c.remove(),1600)}
+function next(){G.wait=false;advance();tune([330,440,550]);
+if(G.stage===3&&G.daily){mem.done=mem.done||{};mem.done[G.daily]=G.hist;mem.res=mem.res||{};mem.res[G.daily]=G.val[3]>spyAt(3);save()}send();interlude(()=>{render();$("app").scrollIntoView({behavior:calm?"auto":"smooth"})})}
+let FX=null;
+function dropFx(){if(!FX)return;cancelAnimationFrame(FX.raf);clearTimeout(FX.timer);FX.el.remove();FX=null}
+function interlude(done){dropFx();if(calm){done();return}
+const s=G.stage-1,a=G.hist[s],v0=G.val[s],v1=G.val[s+1],you=[v0],spy=[s?spyAt(s):10000],base=spy[0];
+PER[s].forEach((_,n)=>{const ys=PER[s].slice(0,n+1),f=k=>ys.reduce((t,y)=>t*(1+ret(k,G.y+y)/100),1);you.push(v0*a.reduce((t,c,j)=>t+c/10*f(G.keys[j]),0));spy.push(base*f("SPY"))});
+const moves=G.keys.map((k,j)=>({n:nameOf(k),c:a[j],p:(factor(k,G.y,s)-1)*100})).sort((x,y)=>y.p-x.p),max=Math.max(1,...moves.map(m=>Math.abs(m.p)));
+const el=document.createElement("div");el.id="fx";el.setAttribute("role","dialog");el.setAttribute("aria-label","Vývoj trhu");
+el.innerHTML=`<div class="in"><h2>${["O dva roky neskôr…","Ďalšie dva roky ubehli…","Posledný rok!"][s]}</h2><div class="mute num" id="fy"></div><div class="big num" id="fv"></div><div class="num" id="fd"></div><canvas id="fc" aria-hidden="true"></canvas><p class="mute"><b style="color:var(--acc2)">Ty</b> · Sivá: S&amp;P 500</p>
+${moves.map((m,i)=>`<div class="mv${m.c?" mine":""}" style="animation-delay:${.5+i*.22}s"><span>${m.n}${m.c?` <b>×${m.c}</b>`:""}</span><em><i class="${m.p<0?"neg":""}" style="width:${Math.max(2,Math.abs(m.p)/max*100)}%;animation-delay:${.7+i*.22}s"></i></em><span class="num ${cls(m.p)}">${pct(m.p)}</span></div>`).join("")}
+<button class="pri" id="fgo">${G.stage<3?"Pokračovať":"Odhaliť rok"}</button></div>`;
+document.body.append(el);FX={el};
+const finish=()=>{dropFx();done()};$("fgo").onclick=finish;$("fgo").focus({preventScroll:true});
+const c=$("fc"),x=c.getContext("2d"),dpr=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;x.scale(dpr,dpr);
+const all=[...you,...spy],pad=(Math.max(...all)-Math.min(...all))*.15||100,lo=Math.min(...all)-pad,hi=Math.max(...all)+pad,N=you.length-1;
+const X=i=>10+i/N*(w-30),Y=v=>h-10-(v-lo)/(hi-lo)*(h-20),at=(d,t)=>{const i=Math.min(N-1,Math.floor(t*N)),f=t*N-i;return d[i]+(d[i+1]-d[i])*f};
+const wob=(t,k)=>(Math.sin(t*47+k)+Math.sin(t*113+k*3)*.6)*(hi-lo)*.018*Math.sin(Math.PI*((t*N)%1));
+const t0=performance.now();let tick=0;
+(function frame(now){const p=Math.max(0,Math.min(1,(now-t0-300)/3600));x.clearRect(0,0,w,h);x.lineWidth=1;x.strokeStyle="#8b6cff33";for(let i=0;i<5;i++){x.beginPath();x.moveTo(0,h*i/4);x.lineTo(w,h*i/4);x.stroke()}
+const line=(d,col,k,fill)=>{const pts=[];for(let i=0;i<=120;i++){const t=Math.min(p,i/120);pts.push([X(t*N),Y(at(d,t)+wob(t,k))]);if(i/120>=p)break}
+const path=()=>{x.beginPath();pts.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q))},end=pts[pts.length-1];
+if(fill){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#2ee6d666");g.addColorStop(1,"#2ee6d600");path();x.lineTo(end[0],h);x.lineTo(10,h);x.fillStyle=g;x.fill()}
+path();x.strokeStyle=col;x.lineWidth=fill?4:2.5;x.lineJoin="round";x.shadowColor=col;x.shadowBlur=fill?14:0;x.stroke();x.beginPath();x.arc(...end,(fill?6:4)+Math.sin(now/110),0,7);x.fillStyle=col;x.fill();x.shadowBlur=0};
+line(spy,"#aaa2d4",2,false);line(you,"#2ee6d6",9,true);
+const cur=at(you,p),ch=(cur/v0-1)*100;$("fv").textContent=money(cur);$("fv").className="big num "+cls(ch);$("fd").textContent=(ch<0?"▼ ":"▲ ")+pct(ch);$("fd").className="num "+cls(ch);
+$("fy").textContent="Rok 20?? + "+([0,2,4][s]+Math.ceil(p*N));
+if(p<1){if(now-tick>140){tick=now;beep(220+Math.max(0,Math.min(600,(cur/v0)*220)),.04)}FX.raf=requestAnimationFrame(frame)}else{const win=v1>spy[N];el.classList.add(v1>=v0?"good":"bad");tune(v1>=v0?[523,784]:[300,200]);$("fd").textContent+=win?" · vedieš nad trhom!":" · trh je zatiaľ pred tebou";if(win&&G.stage<3)confetti(50);FX.timer=setTimeout(finish,8000)}})(t0)}
+function showStats(){const res=mem.res||{},n=Object.keys(res).length,w=Object.values(res).filter(Boolean).length;let d=new Date(),k=0;if(!(iso(d)in res))d.setDate(d.getDate()-1);while(iso(d)in res){k++;d.setDate(d.getDate()-1)}
+$("stats").textContent=n?`Séria dní: ${k} · Odohraté dni: ${n} · Porazený trh: ${w}`:"Zatiaľ žiadna dokončená denná hra."}
+function plans(){const a=[];(function go(p,left){if(p.length===6){if(left<=4)a.push([...p,left]);return}for(let n=0;n<=Math.min(4,left);n++)go([...p,n],left-n)})([],10);return a}
+function chart(){let you=[10000],spy=[10000];for(let i=1;i<=5;i++){const s=i<3?0:i<5?1:2;
+you.push(G.val[s]*G.hist[s].reduce((t,n,j)=>{let f=1;for(const y of PER[s])if(y<=i)f*=1+ret(G.keys[j],G.y+y)/100;return t+n/10*f},0));spy.push(spy[i-1]*(1+ret("SPY",G.y+i)/100))}
+const all=[...you,...spy],lo=Math.min(...all),hi=Math.max(...all),path=a=>a.map((v,i)=>(i?"L":"M")+(30+i*108)+" "+(200-(v-lo)/(hi-lo||1)*170)).join("");
+return`<div class="card"><svg viewBox="0 0 600 240" role="img" aria-label="Tvoja hodnota a S&amp;P 500 po rokoch"><path class="ln" pathLength="1" stroke="var(--mute)" d="${path(spy)}"/><path class="ln" pathLength="1" stroke="var(--acc2)" d="${path(you)}"/>${you.map((_,i)=>`<text x="${30+i*108}" y="230" text-anchor="middle" font-size="17" fill="var(--mute)">${G.y+i}</text>`).join("")}</svg><p class="mute"><b style="color:var(--acc2)">Tyrkysová: ty</b> · Sivá: fond S&amp;P 500</p></div>`}
+function confetti(n){if(calm)return;for(let i=0;i<n;i++){const c=document.createElement("i");c.className="conf";c.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 90% 62%);animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()}s`;document.body.append(c);setTimeout(()=>c.remove(),5800)}}
+function reveal(){const v=G.val[3],spy=spyAt(3),P=plans(),F=[0,1,2].map(s=>P.map(a=>gain(a,s))),best=F.reduce((t,f)=>t*Math.max(...f),10000),r=rng("mc"+G.y+G.keys);let below=0;const N=50000;
+for(let i=0;i<N;i++){let t=10000;for(const f of F)t*=f[Math.floor(r()*f.length)];if(t<v-.01)below++}
+const beat=Math.floor(below/N*100),yrs=[1,2,3,4,5].map(i=>G.y+i),vi=G.keys.indexOf("VTX"),had=vi>=0&&G.hist.some(a=>a[vi]);
+const rank=v>=best*.7?"Vlk z Wall Street":v>spy?"Šikovný investor":v>=10000?"Opatrný sporiteľ":"Nabudúce to vyjde";
+const share=`BOMBA VKLAD, ${G.label}: ${money(v)} (S&P 500: ${money(spy)}). Lepšie než asi ${beat} % možných hier.`;
+$("app").innerHTML=`<div class="yr">Rok <b>${G.y}</b><span>vtedy si začal investovať</span></div><h2>Tvoj výsledok</h2><div class="big num ${cls(v-10000)}" id="final"></div><h2>${rank}</h2>
+<p>${v>spy?"Porazil si":"Neporazil si"} fond S&amp;P 500, ktorý skončil na <b class="num">${money(spy)}</b>.</p><p>Si lepší než asi <b>${beat} %</b> náhodných hier. Najlepší možný plán zarobil <b class="num">${money(best)}</b>.</p>
+${vi>=0?`<div class="card moon"><span class="rk" aria-hidden="true">🚀</span><b>Našiel si tajný level!</b><p>Kanál Vetex začal na dne a vystrelil do vesmíru.</p><p>${had?"A ty si pri tom bol. Rešpekt!":"Škoda, nevsadil si naňho."}</p></div>`:""}
+${chart()}<h2>Čo sa stalo</h2><div class="tw"><table class="num"><tr><th>Aktívum</th>${yrs.map(y=>`<th>${y}</th>`).join("")}<th>Žetóny</th></tr>${[...G.keys,"SPY"].map((k,i)=>`<tr style="animation-delay:${i*.1}s"><td>${nameOf(k)}</td>${yrs.map(y=>`<td class="${cls(ret(k,y))}">${pct(ret(k,y))}</td>`).join("")}<td>${k==="SPY"?"":G.hist.map(a=>a[i]).join(" / ")}</td></tr>`).join("")}</table></div>
+<h2>Pochváľ sa</h2><textarea id="sh" rows="3" readonly aria-label="Výsledok">${share}</textarea><div class="line"><button id="cp">Kopírovať výsledok</button><button class="pri" id="again">${R?"Ďalší level":"Náhodná hra"}</button></div>`;
+count($("final"),10000,v);if(v>spy||had){confetti(had?220:110);tune(had?[392,523,659,784,1046,1318]:[523,659,784,1046])}else tune([300,240,180]);
+$("cp").onclick=()=>{const f=()=>$("sh").select();try{navigator.clipboard.writeText(share).then(()=>$("cp").textContent="Skopírované",f)}catch(e){f()}};$("again").onclick=random}
+function daily(d){leave();start("day"+d,d===iso(new Date())?"Dnešná hra":"Hra z "+d.split("-").reverse().join("."),d)}
+function random(){if(R){newRound();return}start("free"+Math.random(),"Náhodná hra",null)}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const newCode=()=>Array.from({length:5},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.random()*31|0]).join("");
+const canLive=()=>typeof Peer==="function"&&!/claude|anthropic/.test(location.hostname);
+const me=()=>({name:R.name,round:R.round,locked:G.stage+(G.wait?1:0),stage:G.stage,val:Math.round(G.val[G.stage])});
+const playRound=()=>start("room"+R.code+R.round,"Kód "+R.code+", level "+R.round,null);
+function leave(){if(!R)return;const p=R.peer;clearInterval(R.timer);R=null;try{p&&p.destroy()}catch(e){}try{history.replaceState(null,"",location.pathname)}catch(e){}roomUI()}
+function join(code){const name=($("nm").value.trim()||"Hráč").slice(0,16);mem.name=name;save();leave();
+R={code,host:true,name,round:1,players:{},conns:{},seen:{},live:canLive(),status:"",peer:null};try{history.replaceState(null,"","#room-"+code)}catch(e){}
+playRound();if(R.live)connect();roomUI();curtain("Level "+code);tune([440,660])}
+function offline(){if(!R)return;clearInterval(R.timer);R.live=false;if(G.wait)next();roomUI()}
+function connect(){const room=R,id="hindsightdesk-"+R.code;R.status="Pripája sa…";let p;
+try{p=R.peer=R.host?new Peer(id):new Peer()}catch(e){offline();return}
+setTimeout(()=>{if(R===room&&R.peer===p&&R.status==="Pripája sa…")offline()},12000);
+p.on("error",e=>{if(R!==room||R.peer!==p)return;if(R.host&&e.type==="unavailable-id"){R.host=false;clearInterval(R.timer);try{p.destroy()}catch(x){}connect();roomUI()}else offline()});
+p.on("open",()=>{if(R!==room)return;if(R.host){R.status="Tu sa objavia kamoši, ktorí zadajú rovnaký kód.";R.players.host=me();roomUI()}else wire(p.connect(id,{reliable:true}))});
+if(R.host)p.on("connection",c=>wire(c));
+R.timer=setInterval(()=>{send();if(R&&R.host){for(const k in R.seen)if(Date.now()-R.seen[k]>20000){delete R.players[k];delete R.seen[k]}broadcast()}},3000)}
+function wire(c){const room=R;if(R.host)R.conns[c.peer]=c;else R.up=c;
+c.on("open",()=>{if(R!==room)return;if(!R.host){R.status="Pripojené.";send();roomUI()}else broadcast()});
+c.on("data",m=>{if(R!==room||!m)return;if(R.host){R.players[c.peer]=m;R.seen[c.peer]=Date.now();broadcast()}else{R.players=m.players;if(m.round!==R.round){R.round=m.round;playRound();send()}roomUI();tryAdvance()}});
+c.on("close",()=>{if(R!==room)return;if(R.host){delete R.conns[c.peer];delete R.players[c.peer];delete R.seen[c.peer];broadcast()}else offline()})}
+function send(){if(!R||!R.live)return;if(R.host){R.players.host=me();broadcast()}else if(R.up&&R.up.open)R.up.send(me())}
+function broadcast(){if(!R||!R.host)return;for(const c of Object.values(R.conns))if(c.open)c.send({round:R.round,players:R.players});roomUI();tryAdvance()}
+function tryAdvance(){if(!R||!G.wait)return;const all=Object.values(R.players).filter(p=>p.round===R.round);if(all.length&&all.every(p=>p.locked>G.stage))next()}
+function newRound(){if(R.live&&!R.host){R.status="Ďalší level môže spustiť iba hostiteľ.";roomUI();return}R.round++;playRound();send();roomUI()}
+let last="",rows="";
+function roomUI(){let h;
+if(!R)h=`<b>Hraj s kamošmi</b><p class="mute">Dohodnite sa na kóde, napríklad CHLIEB. Kto zadá rovnaký kód, dostane rovnaké levely.</p><div class="line"><input id="nm" maxlength="16" placeholder="Tvoje meno" aria-label="Tvoje meno" value="${esc(mem.name||"")}"><input id="jc" maxlength="12" placeholder="Kód levelu" aria-label="Kód levelu" value="${esc(location.hash.startsWith("#room-")?location.hash.slice(6):"")}"><button class="pri" id="jn">Hrať</button><button id="mk">Náhodný kód</button></div>`;
+else{const ps=Object.values(R.players).sort((a,b)=>b.stage-a.stage||b.val-a.val),top=Math.max(1,...ps.map(p=>+p.val||0));
+h=`<div class="mute">Kód levelu · level ${R.round}</div><div class="code num">${esc(R.code)}</div>
+${R.live?`<p class="mute">${esc(R.status)}</p>${ps.map((p,i)=>`<div class="pl"><i style="width:${Math.round((+p.val||0)/top*100)}%"></i><span>${i+1}. ${esc(p.name)}</span><span class="num">${p.round!==R.round?"pripája sa":p.stage===3?money(+p.val):p.locked>p.stage?"zamknuté ✓":money(+p.val)+" · vyberá"}</span></div>`).join("")}`:`<p class="mute">Živá tabuľka tu nefunguje. Kamoši s rovnakým kódom majú rovnaké levely, výsledky si porovnajte v hovore.</p>`}
+<div class="line">${R.live&&location.protocol.startsWith("http")?'<button id="inv">Kopírovať pozvánku</button>':""}${R.host||!R.live?'<button id="nr">Ďalší level</button>':""}<button id="lv">Odísť</button></div>`}
+if(h===last)return;last=h;$("room").innerHTML=h;
+if(!R){const go=()=>{const c=$("jc").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c)join(c);else $("jc").focus()};$("jn").onclick=go;$("jc").onkeydown=e=>{if(e.key==="Enter")go()};$("mk").onclick=()=>{$("jc").value=newCode();go()}}
+else{$("lv").onclick=()=>{leave();random()};if($("nr"))$("nr").onclick=newRound;if($("inv"))$("inv").onclick=e=>{const u=location.href,b=e.target;try{navigator.clipboard.writeText(u).then(()=>b.textContent="Skopírované",()=>b.textContent=u)}catch(x){b.textContent=u}}}}
+$("mDaily").onclick=()=>daily(iso(new Date()));$("mFree").onclick=()=>{leave();random()};
+const sl=()=>{$("snd").textContent="Zvuk: "+(mem.mute?"vyp.":"zap.");$("snd").setAttribute("aria-pressed",!mem.mute)};$("snd").onclick=()=>{mem.mute=!mem.mute;save();sl();beep(600)};sl();
+$("tp").textContent=Object.values(D).map(d=>"▲ "+d[0]+"   ").join("").repeat(2);
+$("day").max=iso(new Date());$("day").onchange=e=>{const d=e.target.value;if(d&&d<=iso(new Date()))daily(d)};
+(function(){const c=$("bg"),x=c.getContext("2d"),b=Array.from({length:34},()=>({x:Math.random(),y:Math.random(),h:12+Math.random()*50,s:.0003+Math.random()*.0009,u:Math.random()<.6}));
+function draw(){const w=c.width=c.clientWidth,h=c.height=c.clientHeight;for(const o of b){o.y-=o.s;if(o.y<-.1){o.y=1.1;o.x=Math.random()}x.fillStyle=x.strokeStyle=o.u?"#43eb9a2e":"#ff6b8b26";const px=o.x*w,py=o.y*h;x.fillRect(px,py,7,o.h);x.beginPath();x.moveTo(px+3.5,py-10);x.lineTo(px+3.5,py+o.h+10);x.stroke()}if(!calm)requestAnimationFrame(draw)}draw()})();
+daily(iso(new Date()));roomUI();
+</script>
+
+</body></html>
