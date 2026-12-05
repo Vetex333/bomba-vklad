@@ -62,15 +62,32 @@ main[data-v="game"] .top h1{font-size:1.15rem}main[data-v="game"] #menu{flex:non
 .modes{display:grid;grid-template-columns:1fr 1fr}.modes button{padding:18px 10px;font-size:1rem;animation:rise .5s ease-out backwards}.modes button:nth-child(2){animation-delay:.08s}.modes button:nth-child(3){animation-delay:.16s}.modes button:nth-child(4){animation-delay:.24s}.modes .pri{animation:flow2 2s linear infinite}
 .jbtn{grid-column:1/-1;display:flex;gap:8px}.jbtn button{flex:1;padding:6px;font-size:.8rem;border-style:dashed}.jbtn button[aria-pressed="true"]{background:var(--gold);color:#2a1a00;border-style:solid}
 #how2{position:fixed;inset:0;z-index:50;background:#0b0822ee;display:grid;place-items:center;padding:16px;overflow:auto}#how2 .card{background:var(--solid);max-width:420px;animation:zoom .5s}.step2{display:flex;gap:12px;align-items:center;animation:slide .5s backwards}.step2 span{font-size:1.6rem}
+
+body::before{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;background:radial-gradient(circle at 20% 30%,#8b6cff33,transparent 40%),radial-gradient(circle at 80% 70%,#2ee6d62a,transparent 40%);animation:orb 18s ease-in-out infinite alternate}@keyframes orb{to{transform:translate(4%,-3%) scale(1.15)}}
+.by{margin:2px 0 0;font-size:.8rem;color:var(--mute)}main[data-v="game"] .by{display:none}.auth{color:var(--gold);font-weight:800}
+#login,#adm{position:fixed;inset:0;z-index:55;background:#0b0822f5;display:grid;place-items:center;padding:16px;overflow:auto}#login{z-index:60}
+.lg{width:100%;max-width:440px;animation:zoom .5s}.lg h1{font-size:2rem}.adm{max-width:600px}.adm .top{margin-bottom:6px}.adm b{display:block;margin-top:14px}
+#lav{font-size:1.5rem;padding:6px 12px}
+.prof{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;border-color:var(--acc);animation:rise .5s backwards}.prof .line{grid-column:1/-1;margin:0}
+.pav{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:2rem;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 0 22px #8b6cff66}
+.pn{font:800 1.2rem Unbounded,sans-serif}.xp{height:8px;border-radius:9px;background:#ffffff14;overflow:hidden;margin-top:6px}.xp i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width 1s}
+.toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;translate:-50% 0;z-index:70;background:var(--solid);border:2px solid var(--gold);color:var(--fg);padding:10px 18px;border-radius:14px;font-weight:700;box-shadow:0 10px 30px #000a;animation:toast 3.2s forwards;pointer-events:none;text-align:center}@keyframes toast{0%{transform:translateY(-80px)}10%,85%{transform:none}100%{transform:translateY(-90px);opacity:0}}
+.flash{position:fixed;inset:0;z-index:65;background:#fff;pointer-events:none;animation:fl .9s forwards}@keyframes fl{to{opacity:0}}
+.emo{position:fixed;top:-40px;font-size:2rem;pointer-events:none;z-index:60;animation:fall linear forwards}
+.badge.locked{border-color:var(--line);opacity:.7;animation:none}
+:root[data-fx="matrix"]{--bg:#000a03;--panel:#021a08cc;--solid:#021a08;--line:#0f6b2a;--acc:#00c04b;--acc2:#6dff9a;--fg:#c8ffd6;--mute:#6ab87f}
+:root[data-fx="disco"] main{animation:disco 6s linear infinite}@keyframes disco{to{filter:hue-rotate(360deg)}}
+@media(min-width:900px){main{max-width:1060px}main[data-v="home"] .modes{grid-template-columns:repeat(4,1fr)}.slips{grid-template-columns:repeat(3,1fr)}#app{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}#app>*{grid-column:1/-1}#app>.row{grid-column:auto}.prof{grid-template-columns:auto 1fr auto}.prof .line{grid-column:auto;margin:0}.card:hover{border-color:var(--acc)}.row:hover{transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#curtain,.rk{display:none}}
 </style>
 <canvas id="bg" aria-hidden="true"></canvas>
 <main data-v="home">
-<div class="top"><h1>BOMBA VKLAD</h1><button id="menu">☰ Menu</button></div>
+<div class="top"><div><h1>BOMBA VKLAD</h1><p class="by">autor: <b>Vetex</b> <span class="auth">✔</span></p></div><button id="menu">☰ Menu</button></div>
 <div class="home">
 <p>Dostaneš 10 000 $ v tajnom roku. Poraz trh za 5 rokov.</p>
 <div class="tape num" aria-hidden="true"><div id="tp"></div></div>
 <nav class="modes"><button id="mDaily" class="pri">📅 Dnešná hra</button><button id="mFree">🎲 Náhodná hra</button><button id="mArch">📚 Archív a odznaky</button><button id="how">❓ Ako hrať</button></nav>
+<div id="prof"></div>
 </div>
 <div class="room" id="room"></div>
 <div class="home">
@@ -190,8 +207,16 @@ const C2={"2005": ["Stránky, kde si ľudia robia profily, lákajú mladých", "
 for(const y in C2)C[y].push(...C2[y]);
 const $=id=>document.getElementById(id),money=v=>Math.round(v).toLocaleString("sk-SK")+" $",pct=v=>(v>0?"+":"")+Math.round(v)+" %",cls=v=>v<0?"down":"up";
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-let mem={};try{mem=JSON.parse(localStorage.hd||"{}")}catch(e){}
-const save=()=>{try{localStorage.hd=JSON.stringify(mem)}catch(e){}};
+const HF=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let r=0;r<2000;r++)for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^h1>>>16,2246822507)^Math.imul(h2^h2>>>13,3266489909);h2=Math.imul(h2^h2>>>16,2246822507)^Math.imul(h1^h1>>>13,3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+const OWNER="vetex",OWNER_HASH="gdvlwwr4vg";
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const REG=()=>{try{return JSON.parse(LS("hdreg")||"{}")}catch(e){return{}}};
+const lk=s=>s.toLowerCase().trim();
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/0/g,"o").replace(/[1!|]/g,"i").replace(/3/g,"e").replace(/4/g,"a").replace(/[5$]/g,"s").replace(/7/g,"t").replace(/[^a-z]/g,"");
+let CUR=LS("hdcur");if(CUR&&!REG()[CUR])CUR=null;if(CUR===OWNER&&LS("hdauth")!==OWNER_HASH)CUR=null;
+const ADMIN=CUR===OWNER;
+let mem={};try{if(CUR)mem=JSON.parse(LS("hdp:"+CUR)||"{}")}catch(e){}
+const save=()=>{if(CUR)LS("hdp:"+CUR,JSON.stringify(mem))};
 mem.arch=mem.arch||[];mem.prog=mem.prog||{};mem.rounds=mem.rounds||{};
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 function rng(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -229,7 +254,8 @@ if(old){G.jk=old.jk||null;G.guess=old.guess||2012;old.hist.forEach(a=>{G.alloc=a
 $("mArch").setAttribute("aria-pressed",false);
 $("mDaily").setAttribute("aria-pressed",daily===iso(new Date()));$("mFree").setAttribute("aria-pressed",!daily&&!R);render()}
 function advance(){G.hist.push(G.alloc.slice());G.val.push(G.val[G.stage]*own(G.alloc,G.stage));G.stage++}
-function theme(){const k=G.keys.find(k=>EGG[k]&&EGG[k].th);document.documentElement.dataset.egg=k?EGG[k].th:"";document.documentElement.dataset.gold=mem.gold?"1":""}
+function applyFx(){document.documentElement.dataset.fx=mem.fx||"";document.documentElement.dataset.gold=mem.gold?"1":""}
+function theme(){applyFx();const k=G.keys.find(k=>EGG[k]&&EGG[k].th);document.documentElement.dataset.egg=k?EGG[k].th:"";document.documentElement.dataset.gold=mem.gold?"1":""}
 function render(){theme();stopClock();showStats();G.stage<3?board():reveal()}
 function count(el,from,to){if(calm){el.textContent=money(to);return}const t0=performance.now();(function f(t){const k=Math.max(0,Math.min(1,(t-t0-300)/1800));el.textContent=money(from+(to-from)*(1-(1-k)**3));if(k<1&&el.isConnected)requestAnimationFrame(f)})(t0)}
 function board(){const s=G.stage,at=G.y+[0,2,4][s],v=G.val[s];
@@ -269,8 +295,19 @@ function remember(){if(G.fresh)return;const e={seed:G.seed,label:G.label,daily:G
 if(G.stage<3)mem.prog[G.seed]=e;else{delete mem.prog[G.seed];if(!mem.arch.some(a=>a.seed===G.seed))mem.arch.unshift(e);mem.arch.length=Math.min(mem.arch.length,300);if(G.daily){mem.res=mem.res||{};mem.res[G.daily]=e.val>e.spy}}
 const open=Object.values(mem.prog).sort((a,b)=>b.ts-a.ts);open.slice(50).forEach(o=>delete mem.prog[o.seed]);save()}
 const BADGE={hands:["💎","Diamantové ruky","Rovnaké žetóny všetky tri kolá"],cash:["💵","Hotovostný kráľ","4 žetóny v hotovosti v každom kole"],beat:["📈","Trh porazený","Lepší ako S&P 500"],wolf:["🐺","Vlk z Wall Street","Aspoň 70 % z maxima"],time:["🔮","Cestovateľ v čase","Presný tip roka"],VTX:["▶","Našiel Vetexa","Tajný level"],DRC:["🥥","Kokosový doktor","Vzácny level"],ZEM:["🥔","Zemiakový magnát","Vzácny level"]};
-function extras(v,spy,best){const got=[];if(G.hist.every(a=>String(a)===String(G.hist[0])))got.push("hands");if(G.hist.every(a=>a[6]===4))got.push("cash");if(v>spy)got.push("beat");if(v>=best*.7)got.push("wolf");if(G.guess===G.y)got.push("time");got.push(...G.keys.filter((k,i)=>EGG[k]&&G.hist.some(a=>a[i])));
-mem.badges=mem.badges||{};if(!G.fresh){got.forEach(b=>mem.badges[b]=1);save()}const d=Math.abs(G.guess-G.y);
+Object.assign(BADGE,{drop:["🪂","Padák","Skončil si pod 10 000 $"],dbl:["💰","Dvojnásobok","Aspoň 20 000 $ na konci"],orc:["🧙","Veštec","Aspoň 95 % z maxima"],allin:["🎯","Všetko na jednu kartu","4 žetóny na tej istej možnosti vo všetkých kolách"],gam:["🎰","Hazardér","Použil si žolíka Dvojka"],ins:["🛡","Opatrný","Použil si žolíka Poistka"],night:["🦉","Nočná sova","Dohraj hru medzi polnocou a 5. ráno"],vet:["🎖","Veterán","10 dohraných hier"],st3:["🔥","Séria","3 dni po sebe denná hra"],st7:["🌋","Týždeň v ohni","7 dní po sebe denná hra"],hunt:["🗝","Lovec tajomstiev","Nájdi všetky tri tajné levely"],konami:["🎮","Konami","↑ ↑ ↓ ↓ ← → ← → B A"],bomb:["💣","Bombarďák","Tajný kód"],mtx:["🕶","Vitaj v Matrixe","Tajný kód"],disc:["🪩","Disco","Tajný kód"],dia:["💎","Diamantový kód","Tajný kód"],bread:["🍞","Pekár","Tajný kód"],gold:["🏆","Zlatá horúčka","Tajný kód"],tap:["👆","Ťukač","7× ťukni na názov hry"],cur:["❓","Zvedavec","5× ťukni na otázniky v roku"]});
+const SECRET=new Set(["VTX","DRC","ZEM","hunt","konami","bomb","mtx","disc","dia","bread","gold","tap","cur"]);
+const lockedBadge=b=>SECRET.has(b)&&!ADMIN?'<div class="badge locked"><span>🔒</span><b>???</b><small>tajný odznak</small></div>':`<div class="badge locked"><span>🔒</span><b>${BADGE[b][1]}</b><small>${BADGE[b][2]}</small></div>`;
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),3300)}
+function giveBadge(b){if(!CUR||!BADGE[b]||(mem.badges&&mem.badges[b]))return;mem.badges=mem.badges||{};mem.badges[b]=1;if(["VTX","DRC","ZEM"].every(x=>mem.badges[x]))mem.badges.hunt=1;save();toast(BADGE[b][0]+" Nový odznak: "+BADGE[b][1]);SFX.rare()}
+function rain(e,n){if(calm)return;for(let i=0;i<n;i++){const d=document.createElement("i");d.className="emo";d.textContent=e;d.style.cssText=`left:${Math.random()*100}%;animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*1.2}s`;document.body.append(d);setTimeout(()=>d.remove(),6000)}}
+function boom(){SFX.crash();confetti(140);const f=document.createElement("div");f.className="flash";document.body.append(f);setTimeout(()=>f.remove(),900);const m=document.querySelector("main");if(m.animate&&!calm)m.animate([{transform:"none"},{transform:"translate(-12px,8px)"},{transform:"translate(10px,-9px)"},{transform:"translate(-8px,-6px)"},{transform:"none"}],{duration:500,iterations:3});rain("💥",24)}
+function codeFx(c){const set=(f,b,t)=>{mem.fx=mem.fx===f?"":f;save();applyFx();giveBadge(b);toast(t+(mem.fx?" zapnuté":" vypnuté"))};const f={BOMBA:()=>{boom();giveBadge("bomb")},MATRIX:()=>set("matrix","mtx","🕶 Matrix"),DISCO:()=>set("disco","disc","🪩 Disco"),DIAMANT:()=>{rain("💎",45);giveBadge("dia")},CHLIEB:()=>{rain("🍞",40);giveBadge("bread")}}[c];if(f)setTimeout(f,500)}
+const KS=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];let ki=0,tc=0,qc=0;
+addEventListener("keydown",e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;ki=k===KS[ki]?ki+1:(k===KS[0]?1:0);if(ki===KS.length){ki=0;rain("🚀",50);giveBadge("konami")}});
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("h1")&&++tc===7){tc=0;rain("💣",40);giveBadge("tap")}if(e.target.closest&&e.target.closest(".yr b")&&++qc===5){qc=0;toast("🤫 Rok ti neprezradím.");giveBadge("cur")}});
+function extras(v,spy,best){const got=[];if(G.hist.every(a=>String(a)===String(G.hist[0])))got.push("hands");if(G.hist.every(a=>a[6]===4))got.push("cash");if(v>spy)got.push("beat");if(v>=best*.7)got.push("wolf");if(G.guess===G.y)got.push("time");if(v<10000)got.push("drop");if(v>=20000)got.push("dbl");if(v>=best*.95)got.push("orc");if([0,1,2,3,4,5].some(i=>G.hist.every(a=>a[i]===4)))got.push("allin");if(G.jk)got.push(G.jk.t==="x2"?"gam":"ins");if(new Date().getHours()<5)got.push("night");if(mem.arch.length>=10)got.push("vet");got.push(...G.keys.filter((k,i)=>EGG[k]&&G.hist.some(a=>a[i])));
+mem.badges=mem.badges||{};if(!G.fresh){got.forEach(b=>mem.badges[b]=1);if(["VTX","DRC","ZEM"].every(x=>mem.badges[x])&&!mem.badges.hunt){mem.badges.hunt=1;got.push("hunt")}save()}const d=Math.abs(G.guess-G.y);
 return`<div class="card">🔮 Tvoj tip: <b>${+G.guess}</b>. ${d?`Vedľa o ${d} ${d===1?"rok":d<5?"roky":"rokov"}.`:"Presný zásah!"}${G.jk?`<br>🃏 Žolík: ${G.jk.t==="x2"?"Dvojka":"Poistka"} na ${nameOf(G.keys[G.jk.i])}. Maximum sa počíta bez žolíka.`:""}</div>${got.length?`<h2>Získané odznaky</h2><div class="badges">${got.map(badge).join("")}</div>`:""}`}
 const badge=(b,i)=>`<div class="badge" style="animation-delay:${i*.15}s"><span>${BADGE[b][0]}</span><b>${BADGE[b][1]}</b><small>${BADGE[b][2]}</small></div>`;
 const title=e=>e.daily?"Denná hra "+e.daily.split("-").reverse().join("."):e.label;
@@ -278,9 +315,9 @@ function archive(){leave();dropFx();stopClock();view("game");for(const e of[...m
 const A=mem.arch,P=Object.values(mem.prog).sort((a,b)=>b.ts-a.ts),wins=A.filter(e=>e.val>e.spy).length,best=A.reduce((m,e)=>Math.max(m,e.val),0);
 const row=(e,i,done)=>`<div class="card item" style="animation-delay:${Math.min(i,12)*.06}s"><div><b>${esc(title(e))}</b><div class="mute">${new Date(e.ts).toLocaleString("sk-SK",{dateStyle:"medium",timeStyle:"short"})}${done?" · rok "+(+e.y):" · rozohrané"}</div><div class="num ${cls(e.val-e.spy)}">${money(e.val)} <span class="mute">S&amp;P ${money(e.spy)}</span></div>${e.max?`<div class="num" style="color:var(--gold)">Max ${money(e.max)}</div>`:""}</div><button data-s="${esc(e.seed)}">${done?"Pozrieť":"Pokračovať"}</button></div>`;
 $("app").innerHTML=`<h2>Archív</h2><div class="card num">Dohrané hry: ${A.length}<br>Porazený trh: ${wins}<br>Rekord: ${A.length?money(best):"zatiaľ žiadny"}</div>
-<h2>Odznaky ${Object.keys(mem.badges||{}).length}/${Object.keys(BADGE).length}</h2><div class="badges">${Object.keys(BADGE).map((b,i)=>mem.badges&&mem.badges[b]?badge(b,i):`<div class="badge locked"><span>🔒</span><b>???</b></div>`).join("")}</div>
+<h2>Odznaky ${Object.keys(mem.badges||{}).length}/${Object.keys(BADGE).length}</h2><div class="badges">${Object.keys(BADGE).map((b,i)=>mem.badges&&mem.badges[b]?badge(b,i):`${lockedBadge(b)}`).join("")}</div>
 ${P.length?"<h2>Rozohrané</h2>"+P.map((e,i)=>row(e,i,false)).join(""):""}<h2>Dohrané</h2>${A.length?A.map((e,i)=>row(e,i,true)).join(""):'<p class="mute">Dohraj prvú hru a objaví sa tu.</p>'}
-<p class="mute">Archív je uložený iba v tomto prehliadači na tomto zariadení.</p>${A.length+P.length?'<button id="wipe">Vymazať archív</button>':""}`;
+<p class="mute">Archív patrí účtu ${esc(mem.name||"")} a je uložený v tomto prehliadači. Na inom zariadení si vytvor účet znova.</p>${A.length+P.length?'<button id="wipe">Vymazať archív</button>':""}`;
 $("app").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const e=mem.prog[b.dataset.s]||mem.arch.find(a=>a.seed===b.dataset.s);start(e.seed,title(e),e.daily);$("app").scrollIntoView()});
 if($("wipe"))$("wipe").onclick=ev=>{const b=ev.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Naozaj vymazať? Ťukni znova";return}mem.arch=[];mem.prog={};mem.badges={};mem.res={};delete mem.done;mem.rounds={};save();showStats();archive()};
 $("app").scrollIntoView({behavior:calm?"auto":"smooth"})}
@@ -316,8 +353,8 @@ line(top,"#ffd23f",5,false);line(spy,"#aaa2d4",2,false);line(you,"#2ee6d6",9,tru
 const cur=at(you,p),ch=(cur/v0-1)*100;$("fv").textContent=money(cur);$("fv").className="big num "+cls(ch);$("fd").textContent=(ch<0?"▼ ":"▲ ")+pct(ch);$("fd").className="num "+cls(ch);
 $("fy").textContent="Rok 20?? + "+([0,2,4][s]+Math.ceil(p*N));
 if(p<1){if(now-tick>140){tick=now;beep(220+Math.max(0,Math.min(600,(cur/v0)*220)),.04)}FX.raf=requestAnimationFrame(frame)}else{const win=v1>spy[N];el.classList.add(v1>=v0?"good":"bad");v1>=v0?SFX.win():SFX.lose();$("fd").textContent+=win?" · vedieš nad trhom!":" · trh je zatiaľ pred tebou";if(win&&G.stage<3)confetti(50);FX.timer=setTimeout(finish,8000)}})(t0)}
-function showStats(){const res=mem.res||{},n=Object.keys(res).length,w=Object.values(res).filter(Boolean).length;let d=new Date(),k=0;if(!(iso(d)in res))d.setDate(d.getDate()-1);while(iso(d)in res){k++;d.setDate(d.getDate()-1)}
-$("stats").textContent=n?`Séria dní: ${k} · Odohraté dni: ${n} · Porazený trh: ${w}`:"Zatiaľ žiadna dokončená denná hra."}
+function showStats(){profCard();const res=mem.res||{},n=Object.keys(res).length,w=Object.values(res).filter(Boolean).length;let d=new Date(),k=0;if(!(iso(d)in res))d.setDate(d.getDate()-1);while(iso(d)in res){k++;d.setDate(d.getDate()-1)}
+if(k>=3)giveBadge("st3");if(k>=7)giveBadge("st7");$("stats").textContent=n?`Séria dní: ${k} · Odohraté dni: ${n} · Porazený trh: ${w}`:"Zatiaľ žiadna dokončená denná hra."}
 function plans(){const a=[];(function go(p,left){if(p.length===6){if(left<=4)a.push([...p,left]);return}for(let n=0;n<=Math.min(4,left);n++)go([...p,n],left-n)})([],10);return a}
 function chart(){let you=[10000],spy=[10000];for(let i=1;i<=5;i++){const s=i<3?0:i<5?1:2;
 you.push(G.val[s]*G.hist[s].reduce((t,n,j)=>{let f=1;for(const y of PER[s])if(y<=i)f*=1+ret(G.keys[j],G.y+y)/100;return t+n/10*jf(f,j,s)},0));spy.push(spy[i-1]*(1+ret("SPY",G.y+i)/100))}
@@ -341,8 +378,8 @@ function random(){if(R){newRound();return}start("free"+Math.random(),"Náhodná 
 const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const newCode=()=>Array.from({length:5},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.random()*31|0]).join("");
 const canLive=()=>typeof Peer==="function"&&!/claude|anthropic/.test(location.hostname);
-const AV=["🦊","🐸","🐼","🦁","🐙","🦄","👽","🤖","🥥","🥔"],RX=["😂","💀","🚀","🔥","🤑"];
-const av=a=>AV.includes(a)?a:"🦊";
+const AV=["🦊","🐸","🐼","🦁","🐙","🦄","👽","🤖","🥥","🥔","🚀","💣","🐉","⚡"],RX=["😂","💀","🚀","🔥","🤑"];
+const av=a=>AV.includes(a)||a==="👑"?a:"🦊";
 function pop(e,who){if(!RX.includes(e))return;const d=document.createElement("div");d.className="react";d.style.left=10+Math.random()*65+"%";d.textContent=e;const n=document.createElement("small");n.textContent=String(who||"").slice(0,16);d.append(n);document.body.append(d);setTimeout(()=>d.remove(),2600);beep(800+RX.indexOf(e)*90)}
 let rxAt=0;
 function react(e){if(!R||!R.live||Date.now()-rxAt<800)return;rxAt=Date.now();const m={fx:e,who:R.name};pop(e,R.name);if(R.host)for(const c of Object.values(R.conns)){if(c.open)c.send(m)}else if(R.up&&R.up.open)R.up.send(m)}
@@ -351,9 +388,9 @@ function award(){if(R.awarded===R.round)return;const ps=Object.values(R.players)
 const me=()=>({av:av(mem.av),a:G.hist[G.stage-1]||null,g:G.stage===3&&G.guess===G.y,name:R.name,round:R.round,locked:G.stage+(G.wait?1:0),stage:G.stage,val:Math.round(G.val[G.stage])});
 const playRound=()=>{mem.rounds[R.code]=R.round;save();start("room"+R.code+R.round,"Kód "+R.code+", level "+R.round,null)};
 function leave(){if(!R)return;const p=R.peer;clearInterval(R.timer);R=null;try{p&&p.destroy()}catch(e){}try{history.replaceState(null,"",location.pathname)}catch(e){}roomUI()}
-function join(code){const name=($("nm").value.trim()||"Hráč").slice(0,16);mem.name=name;save();leave();
+function join(code){const name=(mem.name||"Hráč").slice(0,16);leave();
 R={score:{},awarded:0,code,host:true,name,round:mem.rounds[code]||1,players:{},conns:{},seen:{},live:canLive(),status:"",peer:null};try{history.replaceState(null,"","#room-"+code)}catch(e){}
-if(code==="ZLATOMOD"){mem.gold=!mem.gold;save()}playRound();if(R.live)connect();roomUI();curtain("Level "+code);tune([440,660])}
+if(code==="ZLATOMOD"){mem.gold=!mem.gold;save();if(mem.gold)giveBadge("gold")}codeFx(code);playRound();if(R.live)connect();roomUI();curtain("Level "+code);tune([440,660])}
 function offline(){if(!R)return;clearInterval(R.timer);R.live=false;if(G.wait)next();roomUI()}
 function connect(){const room=R,id="hindsightdesk-"+R.code;R.status="Pripája sa…";let p;
 try{p=R.peer=R.host?new Peer(id):new Peer()}catch(e){offline();return}
@@ -373,13 +410,13 @@ function newRound(){if(R.live&&!R.host){R.status="Ďalší level môže spustiť
 function podium(){const a=Object.entries(R.score||{}).sort((x,y)=>y[1]-x[1]);return a.length?`<h2>Celkové poradie</h2>${a.map(([n,p],i)=>`<div class="pl"><span>${["🥇","🥈","🥉"][i]||i+1+"."} ${esc(n.slice(2))}</span><span class="num">${+p} b.</span></div>`).join("")}`:""}
 let last="";
 function roomUI(){let h;
-if(!R)h=`<b>Hraj s kamošmi</b><p class="mute">Dohodnite sa na kóde, napríklad CHLIEB. Kto zadá rovnaký kód, dostane rovnaké levely.</p><div class="line"><button id="avb" aria-label="Zmeniť avatara">${av(mem.av)}</button><input id="nm" maxlength="16" placeholder="Tvoje meno" aria-label="Tvoje meno" value="${esc(mem.name||"")}"><input id="jc" maxlength="12" placeholder="Kód levelu" aria-label="Kód levelu" value="${esc(location.hash.startsWith("#room-")?location.hash.slice(6):"")}"><button class="pri" id="jn">Hrať</button><button id="mk">Náhodný kód</button></div>`;
+if(!R)h=`<b>Hraj s kamošmi</b><p class="mute">Dohodnite sa na kóde, napríklad CHLIEB. Kto zadá rovnaký kód, dostane rovnaké levely.</p><div class="line"><button id="avb" aria-label="Zmeniť avatara">${av(mem.av)}</button><b>${esc(mem.name||"Hráč")}${ADMIN?" ✔":""}</b><input id="jc" maxlength="12" placeholder="Kód levelu" aria-label="Kód levelu" value="${esc(location.hash.startsWith("#room-")?location.hash.slice(6):"")}"><button class="pri" id="jn">Hrať</button><button id="mk">Náhodný kód</button></div>`;
 else{const ps=Object.values(R.players).sort((a,b)=>b.stage-a.stage||b.val-a.val),top=Math.max(1,...ps.map(p=>+p.val||0));
 h=`<div class="mute">Kód levelu · level ${R.round}</div><div class="code num">${esc(R.code)}</div>
-${R.live?`<p class="mute">${esc(R.status)}</p>${ps.map((p,i)=>`<div class="pl"><i style="width:${Math.round((+p.val||0)/top*100)}%"></i><span>${i+1}. ${av(p.av)} ${esc(p.name)}${chips(p)?`<small>${esc(chips(p))}</small>`:""}</span><span class="num">${p.round!==R.round?"pripája sa":p.stage===3?money(+p.val):p.locked>p.stage?"zamknuté ✓":money(+p.val)+" · vyberá"}</span></div>`).join("")}${podium()}<div class="line">${RX.map(e=>`<button data-rx="${e}" aria-label="Reakcia ${e}">${e}</button>`).join("")}</div>`:`<p class="mute">Živá tabuľka tu nefunguje. Kamoši s rovnakým kódom majú rovnaké levely, výsledky si porovnajte v hovore.</p>`}
+${R.live?`<p class="mute">${esc(R.status)}</p>${ps.map((p,i)=>`<div class="pl"><i style="width:${Math.round((+p.val||0)/top*100)}%"></i><span>${i+1}. ${av(p.av)} ${esc(p.name)}${p.name==="Vetex"?" ✔":""}${chips(p)?`<small>${esc(chips(p))}</small>`:""}</span><span class="num">${p.round!==R.round?"pripája sa":p.stage===3?money(+p.val):p.locked>p.stage?"zamknuté ✓":money(+p.val)+" · vyberá"}</span></div>`).join("")}${podium()}<div class="line">${RX.map(e=>`<button data-rx="${e}" aria-label="Reakcia ${e}">${e}</button>`).join("")}</div>`:`<p class="mute">Živá tabuľka tu nefunguje. Kamoši s rovnakým kódom majú rovnaké levely, výsledky si porovnajte v hovore.</p>`}
 <div class="line">${R.live&&location.protocol.startsWith("http")?'<button id="inv">Kopírovať pozvánku</button>':""}${R.host||!R.live?'<button id="nr">Ďalší level</button>':""}<button id="lv">Odísť</button></div>`}
 $("room").classList.toggle("live",!!R);if(h===last)return;last=h;$("room").innerHTML=h;
-if(!R){const go=()=>{const c=$("jc").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c)join(c);else $("jc").focus()};$("jn").onclick=go;$("avb").onclick=e=>{mem.av=AV[(AV.indexOf(av(mem.av))+1)%AV.length];save();e.target.textContent=mem.av;last="";beep(600)};$("jc").onkeydown=e=>{if(e.key==="Enter")go()};$("mk").onclick=()=>{$("jc").value=newCode();go()}}
+if(!R){const go=()=>{const c=$("jc").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c)join(c);else $("jc").focus()};$("jn").onclick=go;$("avb").onclick=e=>{mem.av=AV[(AV.indexOf(av(mem.av))+1)%AV.length];save();{const r=REG();if(r[CUR]){r[CUR].av=mem.av;LS("hdreg",JSON.stringify(r))}}profCard();e.target.textContent=mem.av;last="";beep(600)};$("jc").onkeydown=e=>{if(e.key==="Enter")go()};$("mk").onclick=()=>{$("jc").value=newCode();go()}}
 else{$("room").querySelectorAll("[data-rx]").forEach(b=>b.onclick=()=>react(b.dataset.rx));$("lv").onclick=home;if($("nr"))$("nr").onclick=newRound;if($("inv"))$("inv").onclick=e=>{const u=location.href,b=e.target;try{navigator.clipboard.writeText(u).then(()=>b.textContent="Skopírované",()=>b.textContent=u)}catch(x){b.textContent=u}}}}
 $("tmr").onclick=()=>{mem.timer=!clockOn();save();clockLabel();if($("clk"))startClock()};$("menu").onclick=home;$("how").onclick=howto;$("mArch").onclick=archive;$("mDaily").onclick=()=>daily(iso(new Date()));$("mFree").onclick=()=>{leave();random()};
 const sl=()=>{$("snd").textContent="Zvuk: "+(mem.mute?"vyp.":"zap.");$("snd").setAttribute("aria-pressed",!mem.mute)};$("snd").onclick=()=>{mem.mute=!mem.mute;save();sl();if(!mem.mute)SFX.win()};sl();
@@ -388,7 +425,33 @@ $("day").max=iso(new Date());$("day").onchange=e=>{const d=e.target.value;if(d&&
 (function(){const c=$("bg"),x=c.getContext("2d"),b=Array.from({length:34},()=>({x:Math.random(),y:Math.random(),h:12+Math.random()*50,s:.0003+Math.random()*.0009,u:Math.random()<.6}));
 function draw(){const w=c.width=c.clientWidth,h=c.height=c.clientHeight;for(const o of b){o.y-=o.s;if(o.y<-.1){o.y=1.1;o.x=Math.random()}x.fillStyle=x.strokeStyle=o.u?"#43eb9a2e":"#ff6b8b26";const px=o.x*w,py=o.y*h;x.fillRect(px,py,7,o.h);x.beginPath();x.moveTo(px+3.5,py-10);x.lineTo(px+3.5,py+o.h+10);x.stroke()}if(!calm)requestAnimationFrame(draw)}draw()})();
 for(const[d,hist]of Object.entries(mem.done||{})){const k="day"+d;if(!mem.arch.some(a=>a.seed===k)){mem.prog[k]={seed:k,daily:d,hist,ts:Date.now()};start(k,"Denná hra",d);remember()}}delete mem.done;save();
-roomUI();showStats();clockLabel();view("home");if(!mem.seen)howto();
+
+const xpOf=m=>{const A=m.arch||[];return A.length*100+A.filter(e=>e.val>e.spy).length*150+Object.keys(m.badges||{}).length*60};
+const RANKS=[[0,"🐣","Nováčik"],[250,"📊","Obchodník"],[700,"🐺","Vlk"],[1500,"🦈","Žralok"],[3000,"🏆","Legenda"]];
+function profCard(){const el=$("prof");if(!el)return;if(!CUR){el.innerHTML="";return}
+const xp=xpOf(mem),ri=RANKS.reduce((a,r,i)=>xp>=r[0]?i:a,0),r=RANKS[ri],nx=RANKS[ri+1],pc=nx?Math.round((xp-r[0])/(nx[0]-r[0])*100):100;
+const rows=Object.entries(REG()).map(([id,x])=>{let m={};try{m=JSON.parse(LS("hdp:"+id)||"{}")}catch(e){}return[x,xpOf(m)]}).sort((a,b)=>b[1]-a[1]);
+el.innerHTML=`<div class="card prof"><div class="pav">${av(mem.av)}</div><div><div class="pn">${esc(mem.name||"Hráč")}${ADMIN?' <span class="auth">✔ autor</span>':""}</div><div class="mute">${r[1]} ${r[2]} · ${xp}${nx?" / "+nx[0]:""} XP · odznaky ${Object.keys(mem.badges||{}).length}/${Object.keys(BADGE).length}</div><div class="xp"><i style="width:${pc}%"></i></div></div><div class="line">${ADMIN?'<button id="pAd" class="pri">🛠 Admin</button>':""}<button id="pOut">Odhlásiť</button></div></div>${rows.length>1?`<div class="card"><b>Rebríček na tomto zariadení</b>${rows.map((x,i)=>`<div class="pl"><span>${["🥇","🥈","🥉"][i]||i+1+"."} ${esc(x[0].av||"🦊")} ${esc(x[0].name)}${lk(x[0].name)===OWNER?" ✔":""}</span><span class="num">${x[1]} XP</span></div>`).join("")}</div>`:""}`;
+if($("pAd"))$("pAd").onclick=adminUI;$("pOut").onclick=()=>{LS("hdcur","");LS("hdauth","");location.reload()}}
+function adminUI(){if(!ADMIN)return;$("adm")&&$("adm").remove();const el=document.createElement("div");el.id="adm";const reg=REG();
+const bl=Object.keys(BADGE).map(b=>`<div class="item"><span>${mem.badges&&mem.badges[b]?"✅":"🔒"} ${BADGE[b][0]} <b style="display:inline">${esc(BADGE[b][1])}</b><br><small class="mute">${esc(BADGE[b][2])}${SECRET.has(b)?" · tajný":""}</small></span></div>`).join("");
+const lv=G&&G.stage<3?`<p class="mute">Aktuálny level: rok <b>${G.y}</b>. Najlepšie teraz: ${G.keys.map((k,i)=>[bestPlan(G.stage)[i],nameOf(k)]).filter(x=>x[0]).map(x=>x[0]+"× "+esc(x[1])).join(", ")}</p>`:'<p class="mute">Spusti hru a tu uvidíš rok a najlepší plán.</p>';
+el.innerHTML=`<div class="card lg adm"><div class="top"><h2>🛠 Admin · Vetex</h2><button id="ax">✕</button></div>${lv}<b>Tajné levely</b><div class="line">${[["VETEX","▶ Vetex"],["DRCOCONUT","🥥 DrCoconut"],["JZEMIAKY1","🥔 Jzemiaky1"]].map(c=>`<button data-c="${c[0]}">${c[1]}</button>`).join("")}</div><b>Efekty</b><div class="line"><button id="aG">Zlatý režim</button><button id="aF">Téma</button><button id="aB">💣 Bomba</button><button id="aC">🎉 Konfety</button><button id="aT">🏅 Test odznaku</button></div><b>Odznaky</b><div class="line"><button id="aU">Odomknúť všetky</button><button id="aL">Zamknúť všetky</button></div>${bl}<b>Účty na tomto zariadení</b>${Object.entries(reg).map(([id,x])=>`<div class="item"><span>${esc(x.av||"🦊")} ${esc(x.name)}</span>${id===OWNER?"":`<button data-del="${esc(id)}">Zmazať</button>`}</div>`).join("")}<p class="mute">Heslo autora zmením, keď mi napíšeš nové v chate.</p></div>`;
+document.body.append(el);const q=(i,f)=>$(i).onclick=f,again=()=>{save();profCard();adminUI()};
+q("ax",()=>el.remove());el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{el.remove();leave();join(b.dataset.c)});
+q("aG",()=>{mem.gold=!mem.gold;save();applyFx()});q("aF",()=>{const t=["","matrix","disco"];mem.fx=t[(t.indexOf(mem.fx||"")+1)%3];save();applyFx()});q("aB",boom);q("aC",()=>confetti(150));q("aT",()=>{toast("🏅 Nový odznak: Test");SFX.rare()});
+q("aU",()=>{mem.badges={};Object.keys(BADGE).forEach(b=>mem.badges[b]=1);again()});q("aL",()=>{mem.badges={};again()});
+el.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent="Naozaj?";return}const r=REG();delete r[b.dataset.del];LS("hdreg",JSON.stringify(r));try{localStorage.removeItem("hdp:"+b.dataset.del)}catch(e){}adminUI();profCard()})}
+function tryLogin(name,pw,avt){name=name.trim().replace(/\s+/g," ");if(name.length<2)return"Meno musí mať aspoň 2 znaky.";let id=lk(name);const reg=REG();
+if(id===OWNER||norm(name).includes("vetex")){if(id!==OWNER)return"Toto meno je rezervované pre autora hry.";if(HF("bv:"+pw.trim().toUpperCase())!==OWNER_HASH)return"Zlé heslo autora.";LS("hdauth",OWNER_HASH);name="Vetex";avt="👑"}
+if(!reg[id]){let m={name,av:avt};if(!Object.keys(reg).length){try{const old=JSON.parse(LS("hd")||"null");if(old)m={...old,name,av:avt}}catch(e){}}LS("hdp:"+id,JSON.stringify(m));reg[id]={name,av:avt};LS("hdreg",JSON.stringify(reg))}
+LS("hdcur",id);location.reload();return""}
+function loginUI(){const reg=REG(),el=document.createElement("div");el.id="login";let a=0;
+el.innerHTML=`<div class="card lg"><h1>BOMBA VKLAD</h1><p class="by">autor: <b>Vetex</b> <span class="auth">✔</span></p><h2>Prihlás sa</h2>${Object.keys(reg).length?`<div class="line">${Object.entries(reg).map(([id,r])=>`<button data-id="${esc(id)}">${esc(r.av||"🦊")} ${esc(r.name)}</button>`).join("")}</div><p class="mute">alebo nový účet:</p>`:'<p class="mute">Zadaj meno. Archív, odznaky a XP sa viažu na tvoje meno na tomto zariadení.</p>'}<div class="line"><button id="lav" aria-label="Zmeniť avatara">${AV[0]}</button><input id="lnm" maxlength="16" placeholder="Meno" autocomplete="off"><input id="lpw" type="password" placeholder="Heslo autora" hidden></div><p class="mute" id="ler" role="alert" style="color:var(--down)"></p><button class="pri" id="lgo">Vstúpiť</button></div>`;
+document.body.append(el);const go=()=>{$("ler").textContent=tryLogin($("lnm").value,$("lpw").value,AV[a])};
+$("lav").onclick=()=>{a=(a+1)%AV.length;$("lav").textContent=AV[a]};$("lnm").oninput=()=>$("lpw").hidden=lk($("lnm").value)!==OWNER;$("lgo").onclick=go;el.onkeydown=e=>{if(e.key==="Enter")go()};
+el.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{if(b.dataset.id===OWNER){$("lnm").value="Vetex";$("lpw").hidden=false;$("lpw").focus()}else{const r=reg[b.dataset.id];$("ler").textContent=tryLogin(r.name,"",r.av)}})}
+applyFx();roomUI();showStats();clockLabel();view("home");if(!CUR)loginUI();else if(!mem.seen)howto();
 </script>
 
 </body></html>
